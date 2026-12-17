@@ -1,125 +1,150 @@
 ---
 import Base from '../layouts/Base.astro';
 import GemCabinet from '../components/GemCabinet.astro';
-import CosmosHero from '../components/CosmosHero.astro';
-import Panchang from '../components/Panchang.astro';
 import RashiExplorer from '../components/RashiExplorer.astro';
-import Icon from '../components/Icon.astro';
+import Panchang from '../components/Panchang.astro';
 import { Image } from 'astro:assets';
 import guruji from '../assets/guruji.jpg';
-import { PROBLEMS, SERVICES, FAQS, SITE, wa } from '../data/site';
+import Icon from '../components/Icon.astro';
+import { PROBLEMS, SERVICES, FAQS, SITE, tel, wa } from '../data/site';
 import { latestArticles } from '../lib/blog';
 
 const articles = await latestArticles(3);
+const quick = [
+  ['/book/', 'phone', 'Talk to Guruji', 'First 2 minutes free'],
+  ['/kundli/', 'chart-diamond', 'Free Kundli', 'Birth chart in seconds'],
+  ['#rashifal', 'moon', 'Today’s rashifal', 'By your Moon sign'],
+  ['/gemstones/', 'gem', 'Gemstones', 'Find your graha’s stone'],
+];
+const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow University'], ['Gold Medal', 'in health services'], ['Hindi & English', 'in person or online']];
 ---
 <Base>
-  <CosmosHero />
-
-  <div class="wrap lift"><Panchang /></div>
-
-  <section class="block">
-    <div class="wrap split">
-      <div class="head" data-reveal>
-        <span class="eyebrow">01 — Concerns</span>
-        <h2>What brings you <em>here?</em></h2>
-        <p>Choose what is closest. No astrology knowledge needed.</p>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Vedic astrology and Vastu consultation in New Delhi</h1>
+        <p>Dr. Om Shandilya (Apurva) reads your birth chart, explains what it shows in plain language and suggests what you can do next.</p>
+        <div class="row">
+          <a class="btn btn-primary" href="/book/">Book a consultation</a>
+          <a class="btn btn-ghost" href={tel()}>Call {SITE.phone}</a>
+        </div>
+        <p class="offer">The first 2 minutes are free. <a href={wa()}>Or write on WhatsApp.</a></p>
       </div>
-      <ol class="index">
-        {PROBLEMS.map((p) => (
-          <li data-reveal><a href={`/problems/${p.slug}/`}><b>{p.title}</b><span>{p.line}</span><Icon name="arrow" size={18} /></a></li>
-        ))}
-      </ol>
+      <figure>
+        <Image style="view-transition-name: guruji" src={guruji} alt={`${SITE.guru} greeting with folded hands`} widths={[360, 540, 720, 960]} sizes="(max-width: 860px) 100vw, 440px" loading="eager" />
+        <figcaption><b>{SITE.guru}</b>Astrologer and Vastu consultant</figcaption>
+      </figure>
     </div>
   </section>
 
-  <GemCabinet number="02" />
+  <nav class="quick" aria-label="Quick actions">
+    <div class="wrap">
+      {quick.map(([href, icon, title, note]) => (
+        <a href={href} data-rise><span><Icon name={icon} /></span><b>{title}</b><small>{note}</small></a>
+      ))}
+    </div>
+  </nav>
+
+  <div class="facts">
+    <ul class="wrap">{facts.map(([a, b]) => <li><b>{a}</b><span>{b}</span></li>)}</ul>
+  </div>
 
   <section class="block">
-    <div class="wrap about">
-      <div class="portrait" data-curtain>
-        <Image src={guruji} alt={`${SITE.guru} greeting with folded hands`} widths={[360, 540, 720, 960]} sizes="(max-width: 800px) 90vw, 440px" />
-        <span>ISO certified · Gold Medalist</span>
-      </div>
-      <div data-reveal>
-        <span class="eyebrow">03 — Your astrologer</span>
-        <h2>Science-trained mind, <em>Kashi-born tradition</em></h2>
-        <p>Born and brought up in Varanasi, Dr. Om Shandilya holds an M.Sc. from Banaras Hindu University and an MBA from Lucknow University, and has researched the role of planets in human health.</p>
-        <p>He is the author of <b>The Medical Astrology Series</b> and runs the MIMFA Foundation for community and environment.</p>
-        <blockquote>We cannot change planetary positions, but their difficult effects can be managed through awareness, remedies and right action.</blockquote>
-        <a class="btn btn-ghost" href="/about/">Read his story</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="block sand">
-    <div class="wrap split">
-      <div class="head" data-reveal>
-        <span class="eyebrow">04 — Practice</span>
-        <h2>Services</h2>
-        <p>By phone, WhatsApp video or in person in New Delhi.</p>
-        <a class="btn btn-ghost" href="/services/">All services</a>
-      </div>
-      <ul class="services">
-        {SERVICES.map((s) => <li data-reveal><a href={`/services/#${s.id}`}><h3>{s.title}</h3><p>{s.text}</p></a></li>)}
+    <div class="wrap">
+      <div class="head" data-rise><h2>How can we help?</h2></div>
+      <ul class="concerns">
+        {PROBLEMS.map((p) => <li data-rise><a href={`/problems/${p.slug}/`}><h3 style={`view-transition-name: c-${p.slug}`}>{p.title}</h3><p>{p.line}</p></a></li>)}
       </ul>
     </div>
   </section>
 
-  <section class="block">
-    <div class="wrap">
-      <div class="head" data-reveal>
-        <span class="eyebrow">05 — Daily Rashifal</span>
-        <h2>Your Moon sign, <em>today</em></h2>
+  <section class="block sand">
+    <div class="wrap two">
+      <div>
+        <h2>About Guruji</h2>
+        <p>Born and brought up in Varanasi, Dr. Shandilya studied at Banaras Hindu University and Lucknow University, and has researched the role of planets in human health.</p>
+        <p>He is the author of <i>The Medical Astrology Series</i> and runs the MIMFA Foundation for community and environment.</p>
+        <p><a class="link" href="/about/">Read more about him</a></p>
       </div>
-      <RashiExplorer />
+      <ul class="services" data-rise>
+        {SERVICES.map((s) => <li><a href={`/services/#${s.id}`}>{s.title}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="rashifal">
+    <div class="wrap">
+      <div class="head" data-rise><h2>Today’s rashifal</h2><p>Choose your Moon sign.</p></div>
+      <div data-rise><RashiExplorer /></div>
+    </div>
+  </section>
+
+  <GemCabinet />
+
+  <section class="block sand">
+    <div class="wrap">
+      <div class="head">
+        <h2>Today’s panchang</h2>
+        <p>Calculated for Delhi. You can also <a href="/kundli/">make your free birth chart</a>.</p>
+      </div>
+      <Panchang />
     </div>
   </section>
 
   {articles.length > 0 && (
     <section class="block">
       <div class="wrap">
-        <div class="head"><span class="eyebrow">06 — Journal</span><h2>Latest readings</h2></div>
+        <div class="head"><h2>From the blog</h2></div>
         <div class="grid grid-3">
-          {articles.map((a) => <a class="card" href={a.url} data-reveal><h3>{a.title}</h3><span class="more">Read article <Icon name="arrow" size={16} /></span></a>)}
+          {articles.map((a) => <a class="card" href={a.url}><h3>{a.title}</h3><span class="more">Read</span></a>)}
         </div>
       </div>
     </section>
   )}
 
   <section class="block">
-    <div class="wrap faqs">
-      <div class="head"><span class="eyebrow">07 — Questions</span><h2>Before you call</h2><p>Still unsure? <a href={wa('Namaste, I have a question.')}>Ask on WhatsApp</a>.</p></div>
+    <div class="wrap two">
+      <div><h2>Common questions</h2><p>Something else? <a href={wa('Namaste, I have a question.')}>Ask on WhatsApp</a>.</p></div>
       <div>{FAQS.map(([q, a]) => <details class="faq"><summary>{q}</summary><p>{a}</p></details>)}</div>
     </div>
   </section>
 </Base>
 
 <style>
-  .lift { margin-top: -3rem; position: relative; z-index: 2; }
-  .split { display: grid; gap: clamp(2rem, 6vw, 6rem); grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); align-items: start; }
-  .split .head { margin: 0; position: sticky; top: 110px; }
-  .split .head .btn { margin-top: 1.6rem; }
-  .index, .services { list-style: none; border-top: 1px solid var(--ink); }
-  .index a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 1.35rem 0; border-bottom: 1px solid var(--line); text-decoration: none; transition: padding .3s, color .3s; }
-  .index b { font: 500 clamp(1.5rem, 2.6vw, 2.1rem)/1.15 var(--display); }
-  .index span { color: var(--muted); font-size: .88rem; }
-  .index a:hover { padding-inline: .8rem; color: var(--sindoor); }
-  .services { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); column-gap: 2.5rem; }
-  .services a { display: block; height: 100%; padding: 1.4rem 0; border-bottom: 1px solid var(--line); text-decoration: none; }
-  .services p { color: var(--muted); font-size: .9rem; margin-top: .3rem; }
-  .services a:hover h3 { color: var(--sindoor); }
+  .hero { background: var(--sand); }
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; padding-block: clamp(2.5rem, 5vw, 4rem); }
+  .hero p { margin-top: 1.1rem; max-width: 520px; color: var(--muted); font-size: 1.08rem; }
+  .hero .row { margin-top: 1.8rem; }
+  .hero .offer { font-size: .9rem; }
+  figure :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
+  figcaption { padding-top: .7rem; font-size: .85rem; color: var(--muted); }
+  figcaption b { display: block; color: var(--ink); }
+  .quick { border-top: 1px solid var(--line); }
+  .quick .wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; padding-block: 1.5rem; }
+  .quick a { display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; align-items: center; text-decoration: none; line-height: 1.35; }
+  .quick span { grid-row: span 2; width: 50px; height: 50px; display: grid; place-items: center; color: var(--sindoor); position: relative; isolation: isolate; }
+  .quick span::before { content: ''; position: absolute; inset: 7px; border: 1px solid currentColor; rotate: 45deg; z-index: -1; transition: rotate .5s cubic-bezier(.3, 1.4, .5, 1), background .3s; }
+  .quick a:hover span { color: #fff; }
+  .quick a:hover span::before { rotate: 225deg; background: var(--sindoor); }
+  .quick small { color: var(--muted); }
+  .facts { border-block: 1px solid var(--line); }
+  .facts ul { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; gap: 1rem; padding-block: 1.5rem; }
+  .facts b { display: block; font: 500 1.3rem var(--display); }
+  .facts span { font-size: .85rem; color: var(--muted); }
+  .concerns { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 2rem; list-style: none; }
+  .concerns a { display: block; height: 100%; padding: 1.3rem 0 1.6rem; border-top: 1px solid var(--ink); text-decoration: none; }
+  .concerns p { font-size: .9rem; color: var(--muted); margin-top: .3rem; }
+  .concerns a:hover h3 { color: var(--sindoor); text-decoration: underline; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+  .two p { margin-top: 1rem; color: var(--muted); }
+  .link { color: var(--sindoor); font-weight: 700; }
+  .services { list-style: none; border-top: 1px solid var(--ink); }
+  .services a { display: flex; justify-content: space-between; padding: .75rem 0; border-bottom: 1px solid var(--line); text-decoration: none; font: 500 1.1rem var(--display); }
+  .services a::after { content: '→'; color: var(--muted); }
+  .services a:hover { color: var(--sindoor); }
   @media (max-width: 860px) {
-    .split { grid-template-columns: minmax(0, 1fr); }
-    .split .head { position: static; }
-    .index a { grid-template-columns: minmax(0, 1fr) auto; }
-    .index span { grid-row: 2; }
+    .hero .wrap, .two { grid-template-columns: minmax(0, 1fr); }
+    .facts ul, .concerns, .quick .wrap { grid-template-columns: repeat(2, 1fr); }
+    .quick a { column-gap: .6rem; font-size: .88rem; }
   }
-  .about { display: grid; gap: clamp(2rem, 5vw, 5rem); align-items: center; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
-  .about p { margin-top: 1rem; color: var(--muted); }
-  .about p b { color: var(--ink); }
-  .portrait { position: relative; width: min(440px, 100%); margin-inline: auto; }
-  .portrait :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-  .portrait span { display: block; padding-top: .8rem; border-bottom: 1px solid var(--line); padding-bottom: .8rem; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
-  blockquote { margin: 1.8rem 0; font: italic 1.5rem/1.35 var(--display); }
-  .faqs { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); align-items: start; }
 </style>

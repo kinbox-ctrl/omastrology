@@ -1,10 +1,9 @@
 ---
-import '@fontsource-variable/cormorant-garamond';
-import '@fontsource-variable/cormorant-garamond/wght-italic.css';
-import '../styles/motion.css';
+import '@fontsource-variable/source-serif-4';
 import '@fontsource-variable/manrope';
 import '@fontsource/tiro-devanagari-hindi';
 import '../styles/global.css';
+import '../styles/motion.css';
 import Header from '../components/Header.astro';
 import Icon from '../components/Icon.astro';
 import { SITE, PROBLEMS, tel, wa } from '../data/site';
@@ -12,7 +11,7 @@ import { SITE, PROBLEMS, tel, wa } from '../data/site';
 const { title, description = 'Vedic astrology, medical astrology and Vastu consultation with Dr. Om Shandilya (Apurva) in New Delhi, online and in person.' } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.guru}, Astrologer & Vastu Consultant in Delhi`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const nav = [['/', 'Home'], ['/kundli/', 'Free Kundli'], ['/services/', 'Services'], ['/about/', 'Guruji'], ['/gemstones/', 'Gems & Shop'], [SITE.blog, 'Blog'], ['/contact/', 'Contact']];
+const nav = [['/', 'Home'], ['/about/', 'About'], ['/services/', 'Services'], ['/gemstones/', 'Gemstones'], ['/kundli/', 'Free Kundli'], [SITE.blog, 'Blog'], ['/contact/', 'Contact']];
 const ld = {
   '@context': 'https://schema.org', '@type': 'ProfessionalService', name: SITE.name, url: SITE.url, telephone: SITE.phone, email: SITE.email,
   address: { '@type': 'PostalAddress', streetAddress: 'B-238, Priyadarshini Vihar, Laxmi Nagar', addressLocality: 'New Delhi', postalCode: '110092', addressCountry: 'IN' },
@@ -31,17 +30,11 @@ const ld = {
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    <meta name="theme-color" content="#140f2b" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" />
     <script is:inline>
-      try {
-        const [x, y] = (sessionStorage.iris || '').split(',');
-        if (y) { document.documentElement.style.setProperty('--x', x + 'px'); document.documentElement.style.setProperty('--y', y + 'px'); }
-        if (!sessionStorage.seen && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro');
-        sessionStorage.seen = '1';
-      } catch {}
-      try { document.documentElement.dataset.theme = localStorage.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch {}
+      try { if (sessionStorage.wipe) { delete sessionStorage.wipe; document.documentElement.classList.add('wipe-in'); } } catch {}
     </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
     {import.meta.env.PROD && SITE.analyticsId && (
       <Fragment>
@@ -55,18 +48,16 @@ const ld = {
     )}
   </head>
   <body>
-    <div class="intro-veil" aria-hidden="true"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" pathLength="1"/><circle cx="100" cy="100" r="72" pathLength="1"/><path pathLength="1" d="M100 10 177.9 145H22.1ZM100 190 22.1 55H177.9Z"/><text x="100" y="118">ॐ</text></svg></div>
     <a class="skip" href="#main">Skip to content</a>
     <Header />
 
     <main id="main"><slot /></main>
 
-    <section class="night closer">
+    <section class="closer">
       <div class="wrap">
-        <span class="eyebrow">Consultation</span>
-        <h2>Speak with Guruji.<br /><em>The first two minutes are free.</em></h2>
+        <div><h2>Speak with Guruji</h2><p>The first 2 minutes are free, then ₹30 per minute.</p></div>
         <div class="row">
-          <a class="btn btn-gold" href="/book/">Book a time</a>
+          <a class="btn btn-primary" href="/book/">Book a consultation</a>
           <a class="btn btn-ghost" href={wa()}><Icon name="whatsapp" size={18} /> WhatsApp</a>
           <a class="btn btn-ghost" href={tel()}><Icon name="phone" size={18} /> {SITE.phone}</a>
         </div>
@@ -111,26 +102,38 @@ const ld = {
     </div>
 
     <script>
-      import { startMotion } from '../lib/motion';
-
-      const root = document.documentElement;
-      const origin = (x: number, y: number) => { root.style.setProperty('--x', `${x}px`); root.style.setProperty('--y', `${y}px`); };
-      // Remember where a link was clicked so the next page opens from that point.
-      addEventListener('click', (e) => {
-        if ((e.target as Element).closest('a[href^="/"]') && e.clientX) {
-          try { sessionStorage.iris = `${e.clientX},${e.clientY}`; } catch {}
-        }
-      });
-      document.getElementById('theme')!.addEventListener('click', (e) => {
-        const flip = () => {
-          root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-          try { localStorage.theme = root.dataset.theme; } catch {}
-        };
-        root.classList.remove('intro');
-        origin(e.clientX, e.clientY);
-        if (document.startViewTransition) document.startViewTransition(flip); else flip();
-      });
-      startMotion();
+      // Only what is still below the screen is hidden, so nothing flashes and nothing is lost without script.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const items = [...document.querySelectorAll<HTMLElement>('[data-rise]')].filter((el) => el.getBoundingClientRect().top > innerHeight);
+        const seen = new IntersectionObserver((entries) => {
+          entries.filter((e) => e.isIntersecting).forEach((e, i) => {
+            const el = e.target as HTMLElement;
+            el.style.setProperty('--delay', `${i * 0.06}s`);
+            el.classList.remove('wait');
+            el.addEventListener('transitionend', () => el.classList.remove('arrive'), { once: true });
+            seen.unobserve(el);
+          });
+        });
+        items.forEach((el) => { el.classList.add('wait', 'arrive'); seen.observe(el); });
+      }
+    </script>
+    <script>
+      // Browsers without cross-page View Transitions get the diamond wipe instead.
+      if (!('onpagereveal' in window) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const root = document.documentElement;
+        addEventListener('click', (e) => {
+          const link = (e.target as Element).closest('a');
+          if (!link || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || link.target || link.hasAttribute('download')) return;
+          if (link.origin !== location.origin || link.pathname === location.pathname) return;
+          e.preventDefault();
+          root.classList.remove('wipe-in');
+          root.classList.add('wipe-out');
+          try { sessionStorage.wipe = '1'; } catch {}
+          setTimeout(() => (location.href = link.href), 420);
+        });
+        // Coming back with the Back button must not leave the page covered.
+        addEventListener('pageshow', (e) => e.persisted && root.classList.remove('wipe-out', 'wipe-in'));
+      }
     </script>
   </body>
 </html>
@@ -138,24 +141,25 @@ const ld = {
 <style is:global>
   .skip { position: absolute; left: -999px; }
   .skip:focus { left: 1rem; top: 1rem; z-index: 100; background: var(--surface); padding: .5rem 1rem; }
-  .closer { text-align: center; padding-block: 5rem; }
-  .closer .row { justify-content: center; margin-top: 1.8rem; }
-  footer { background: var(--sand); padding-block: 3.5rem 2rem; font-size: .9rem; }
+  .closer { border-top: 1px solid var(--line); padding-block: 2.5rem; }
+  .closer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; }
+  .closer p { color: var(--muted); }
+  footer { background: #221f1c; color: #e8e4dd; padding-block: 3rem 2rem; font-size: .9rem; }
   footer .cols { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
   footer a { display: block; text-decoration: none; padding-block: .15rem; }
-  footer a:hover { color: var(--saffron); }
-  footer p { color: var(--muted); margin-top: .5rem; }
-  footer h4 { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin-bottom: .7rem; }
-  footer .legal { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.2rem; font-size: .8rem; }
+  footer a:hover { text-decoration: underline; }
+  footer p { color: #aaa49b; margin-top: .5rem; }
+  footer h4 { font-size: .85rem; color: #aaa49b; margin-bottom: .6rem; }
+  footer .legal { border-top: 1px solid #423e39; margin-top: 2.5rem; padding-top: 1.2rem; font-size: .8rem; }
   footer .legal a { display: inline; }
 
-  .dock { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; display: flex; gap: .5rem; }
-  .dock a { display: flex; align-items: center; justify-content: center; gap: .4rem; padding: .8rem; border-radius: 99px; color: #fff; text-decoration: none; font-weight: 800; box-shadow: var(--shadow); }
+  .dock { display: none; position: fixed; right: 1rem; bottom: 1rem; z-index: 40; gap: .5rem; }
+  .dock a { display: flex; align-items: center; justify-content: center; gap: .4rem; padding: .8rem; border-radius: var(--radius); color: #fff; text-decoration: none; font-weight: 700; }
   .dock .call { background: #a8172d; }
   .dock .chat { background: #157a43; }
   .dock span { display: none; }
   @media (max-width: 640px) {
-    .dock { left: .75rem; right: .75rem; bottom: .75rem; }
+    .dock { display: flex; left: .75rem; right: .75rem; bottom: .75rem; }
     .dock a { flex: 1; }
     .dock span { display: inline; }
     footer { padding-bottom: 6rem; }

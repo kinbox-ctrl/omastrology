@@ -13,7 +13,7 @@ const { p } = Astro.props as { p: Problem };
   <section class="night page-hero">
     <div class="wrap">
       <span class="eyebrow">{p.hi}</span>
-      <h1>{p.title} <em>guidance</em></h1>
+      <h1><span style={`view-transition-name: c-${p.slug}; display: inline-block`}>{p.title}</span> guidance</h1>
       <p>{p.intro}</p>
       <div class="row">
         <a class="btn btn-gold" href="#enquire">Book a consultation</a>

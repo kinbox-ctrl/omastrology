@@ -1,170 +1,54 @@
 ---
-/** The gem collection: an editorial catalogue of navratna, substitutes and rudraksha. */
+/** Gemstone guide, set out as a plain reference table. */
 import Gem from './Gem.astro';
-import { GEMS, UPRATNA, RASHI_GEM } from '../data/gems';
-import { RASHIS } from '../lib/jyotish';
-import { SITE, wa } from '../data/site';
+import { GEMS, UPRATNA } from '../data/gems';
+import { wa } from '../data/site';
 
-const { number = '', page = false } = Astro.props;
+const { page = false } = Astro.props;
+const groups = page ? [['Navratna', GEMS], ['Substitute stones (Upratna) and Rudraksha', UPRATNA]] as const : [['Navratna', GEMS]] as const;
 const Title = page ? 'h1' : 'h2';
-const all = [...GEMS, ...UPRATNA];
-const groups = [['navratna', 'Navratna', GEMS], ['upratna', 'Upratna & Rudraksha', UPRATNA]] as const;
 ---
-<section class:list={['cabinet', { page }]} data-cabinet data-rashi-gem={RASHI_GEM.join(',')}>
+<section class="block gems">
   <div class="wrap">
-    <header>
-      <div>
-        <span class="eyebrow">{number ? `${number} — ` : ''}The collection</span>
-        <Title class="title">Pearls, gemstones <em>&amp; rudraksha</em></Title>
-      </div>
-      <p>Each stone is linked to a graha. Which one suits you depends on your whole chart, so ask before you buy.</p>
-    </header>
-
-    <div class="controls">
-      <div class="tabs" role="group" aria-label="Collection">
-        {groups.map(([id, label], i) => <button type="button" data-tab={id} aria-pressed={i ? 'false' : 'true'}>{label}</button>)}
-      </div>
-      <label>Moon sign
-        <select data-rashi>
-          <option value="">Select</option>
-          {RASHIS.map((r, i) => <option value={i}>{r}</option>)}
-        </select>
-      </label>
+    <div class="head">
+      <Title>Gemstones, pearls and rudraksha</Title>
+      <p>A stone should be chosen from your full birth chart, not from your sign alone. Use this guide, then ask before you buy.</p>
     </div>
 
-    {groups.map(([id, , stones], g) => (
-      <ul data-group={id} hidden={g > 0}>
-        {stones.map((s) => (
-          <li>
-            <button type="button" data-open={s.id}>
-              <span class="plinth"><Gem color={s.color} cut={s.cut} id={`c-${s.id}`} /><img data-shot={s.id} alt="" hidden /></span>
-              <span class="name">{s.name}<small>{s.hindi}</small></span>
-              <span class="graha">{s.graha}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+    {groups.map(([title, stones]) => (
+      <table data-rise>
+        <caption>{title}</caption>
+        <thead><tr><th>Stone</th><th>Graha</th><th class="extra">Day</th><th class="extra">Metal</th><th class="extra">Finger</th><th><span class="sr">Enquire</span></th></tr></thead>
+        <tbody>
+          {stones.map((s) => (
+            <tr>
+              <th scope="row"><span class="stone"><Gem color={s.color} cut={s.cut} id={s.id} /><span>{s.name}<small>{s.hindi}</small></span></span></th>
+              <td>{s.graha}</td>
+              <td class="extra">{s.day}</td>
+              <td class="extra">{s.metal}</td>
+              <td class="extra">{s.finger}</td>
+              <td class="end"><a href={wa(`Namaste Guruji, does ${s.name} (${s.hindi}) suit my chart?`)}>Enquire</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     ))}
-
-    <p class="foot">Stones are illustrations. Traditional associations, not a guarantee of results. <a href={SITE.shop}>Visit the shop for available pieces, mala and bracelets →</a></p>
+    <p class="note">Traditional associations, not a guarantee of results.{!page && <> <a href="/gemstones/">See substitute stones and rudraksha</a></>}</p>
   </div>
-
-  <dialog data-lenis-prevent>
-    {all.map((s) => (
-      <article data-stone={s.id} hidden>
-        <div class="plinth"><Gem color={s.color} cut={s.cut} id={`d-${s.id}`} /><img data-shot={s.id} alt={`Illustration of ${s.name}`} hidden /></div>
-        <div class="text">
-          <p class="eyebrow">{s.hindi}</p>
-          <h3>{s.name}</h3>
-          <p>{s.line}</p>
-          <dl>
-            <div><dt>Graha</dt><dd>{s.graha}</dd></div>
-            <div><dt>Day</dt><dd>{s.day}</dd></div>
-            <div><dt>Metal</dt><dd>{s.metal}</dd></div>
-            <div><dt>Finger / use</dt><dd>{s.finger}</dd></div>
-          </dl>
-          <div class="row">
-            <a class="btn btn-primary" href={wa(`Namaste Guruji, does ${s.name} (${s.hindi}) suit my chart?`)}>Ask if it suits me</a>
-            <a class="btn btn-ghost" href={SITE.shop}>Shop</a>
-          </div>
-        </div>
-      </article>
-    ))}
-    <form method="dialog"><button aria-label="Close">×</button></form>
-  </dialog>
 </section>
 
-<script>
-  import { GEMS, UPRATNA } from '../data/gems';
-
-  document.querySelectorAll<HTMLElement>('[data-cabinet]').forEach((root) => {
-    const map = root.dataset.rashiGem!.split(',');
-    const dialog = root.querySelector('dialog')!;
-    const select = root.querySelector<HTMLSelectElement>('[data-rashi]')!;
-    const tabs = root.querySelectorAll<HTMLButtonElement>('[data-tab]');
-    const show = (id: string) => {
-      tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.tab === id)));
-      root.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => (g.hidden = g.dataset.group !== id));
-    };
-    const open = (id: string) => {
-      root.querySelectorAll<HTMLElement>('[data-stone]').forEach((a) => (a.hidden = a.dataset.stone !== id));
-      dialog.showModal();
-    };
-    tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.tab!)));
-    root.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.addEventListener('click', () => open(b.dataset.open!)));
-    select.addEventListener('change', () => {
-      if (!select.value) return;
-      show('navratna');
-      open(map[Number(select.value)]);
-    });
-    dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
-
-    // The 3D stills are made only when the collection is about to be seen; the drawings stay if WebGL is missing.
-    const observer = new IntersectionObserver(async ([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      try {
-        const { renderStones } = await import('../lib/gemRender');
-        for (const [id, url] of renderStones([...GEMS, ...UPRATNA])) {
-          root.querySelectorAll<HTMLImageElement>(`img[data-shot="${id}"]`).forEach((img) => {
-            img.src = url;
-            img.hidden = false;
-            img.parentElement!.querySelector('svg')!.style.display = 'none';
-          });
-        }
-      } catch {}
-    }, { rootMargin: '600px' });
-    observer.observe(root);
-  });
-</script>
-
 <style>
-  .cabinet { padding-block: clamp(4rem, 9vw, 7rem); background: var(--sand); }
-  .cabinet.page { padding-top: 150px; }
-  header { display: grid; gap: 1.5rem 4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: end; margin-bottom: 2.5rem; }
-  .title { font-size: clamp(2.4rem, 5vw, 4rem); }
-  header p { color: var(--muted); max-width: 420px; justify-self: end; }
-  .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; border-block: 1px solid var(--ink); padding-block: .5rem; }
-  .tabs { display: flex; gap: 1.8rem; }
-  .tabs button, .controls label { background: none; border: 0; padding: .5rem 0; font: 700 .72rem var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); cursor: pointer; }
-  .tabs button[aria-pressed='true'] { color: var(--ink); box-shadow: 0 1px 0 var(--sindoor); }
-  .controls label { display: flex; align-items: center; gap: .8rem; }
-  .controls select { width: auto; padding: .4rem .7rem; }
-  ul { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
-  ul[hidden] { display: none; }
-  @media (min-width: 900px) {
-    ul[data-group='navratna'] { grid-template-columns: repeat(3, 1fr); }
-    ul[data-group='upratna'] { grid-template-columns: repeat(4, 1fr); }
-    ul[data-group='navratna'] .plinth { aspect-ratio: 4 / 3; }
-  }
-  li { background: var(--sand); min-width: 0; }
-  @media (max-width: 620px) {
-    li button { grid-template-columns: minmax(0, 1fr) !important; }
-    li .graha { text-align: left !important; padding: 0 0 0 1rem !important; }
-  }
-  li button { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr auto; align-content: start; gap: .2rem 1rem; padding: 0 0 1.1rem; background: none; border: 0; text-align: left; color: var(--ink); cursor: pointer; font-family: var(--body); }
-  .plinth { display: grid; place-items: center; aspect-ratio: 1; background: radial-gradient(120% 90% at 50% 30%, #fdfbf6, #e6dfd0); overflow: hidden; }
-  li .plinth { grid-column: 1 / -1; margin-bottom: .8rem; }
-  :global(:root[data-theme='dark']) .plinth { background: radial-gradient(120% 90% at 50% 30%, #3a3742, #1d1c23); }
-  .plinth :global(svg) { width: 46%; max-height: 70%; }
-  .plinth img { width: 78%; height: 100%; object-fit: contain; transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
-  .plinth img[hidden] { display: none; }
-  li button:hover img { transform: scale(1.09) rotate(-3deg); }
-  .name { font: 500 1.6rem/1.1 var(--display); padding-left: 1rem; }
-  .name small { display: block; letter-spacing: 0; font-weight: 400; font-size: 1rem; color: var(--gold); }
-  .graha { font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding: .35rem 1rem 0 0; text-align: right; }
-  .foot { margin-top: 1.4rem; font-size: .8rem; color: var(--muted); }
-
-  dialog { margin: auto; width: min(920px, 94vw); max-height: 90vh; border: 1px solid var(--line); padding: 0; background: var(--surface); color: var(--ink); }
-  dialog::backdrop { background: rgb(18 17 23 / .72); backdrop-filter: blur(4px); }
-  dialog[open] { animation: up .5s cubic-bezier(.2, .8, .2, 1); }
-  @keyframes up { from { opacity: 0; translate: 0 30px; } }
-  article:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
-  .text { padding: 2.4rem 2rem; }
-  h3 { font-size: 2.8rem; margin-bottom: .5rem; }
-  dl { display: grid; grid-template-columns: 1fr 1fr; margin-block: 1.5rem; border-top: 1px solid var(--line); }
-  dl div { padding: .7rem .5rem .7rem 0; border-bottom: 1px solid var(--line); }
-  dt { font-size: .65rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
-  dd { font: 500 1.2rem var(--display); }
-  dialog form button { position: absolute; top: .6rem; right: .8rem; width: 38px; height: 38px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-size: 1.3rem; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 2.5rem; font-size: .92rem; }
+  caption { text-align: left; font: 500 1.2rem var(--display); padding-bottom: .8rem; }
+  th, td { text-align: left; padding: .85rem .8rem .85rem 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  thead th { font-size: .78rem; font-weight: 600; color: var(--muted); border-bottom-color: var(--ink); }
+  .stone { display: flex; align-items: center; gap: .9rem; font: 500 1.08rem/1.3 var(--display); }
+  .stone :global(svg) { width: 38px; height: 38px; flex: none; }
+  .stone small { display: block; font-size: .85rem; color: var(--muted); }
+  .end { text-align: right; padding-right: 0; }
+  .end a { color: var(--sindoor); font-weight: 700; }
+  .note { font-size: .85rem; color: var(--muted); }
+  table + .note { margin-top: -1.2rem; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 720px) { .extra { display: none; } }
 </style>

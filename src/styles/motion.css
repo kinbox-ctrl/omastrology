@@ -1,27 +1,44 @@
-/* ---------- Page and theme transitions: a circle of light opens from where you clicked ---------- */
+/* Transitions, in plain CSS. Browsers without View Transitions simply change page as usual. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   header.top { view-transition-name: header; }
-  ::view-transition-old(root) { animation: veil-out .8s ease both; }
-  ::view-transition-new(root) { animation: iris .85s cubic-bezier(.65, 0, .25, 1) both; mix-blend-mode: normal; }
+
+  /* The next page opens as a diamond, the central figure of a Kundli. */
+  ::view-transition-old(root) { animation: recede .7s ease both; }
+  ::view-transition-new(root) { animation: diamond .8s cubic-bezier(.7, 0, .2, 1) both; mix-blend-mode: normal; }
+  ::view-transition-group(*) { animation-duration: .7s; animation-timing-function: cubic-bezier(.7, 0, .2, 1); }
+  @keyframes recede { to { opacity: .4; transform: scale(.97); } }
+  @keyframes diamond {
+    from { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); }
+    to { clip-path: polygon(50% -60%, 160% 50%, 50% 160%, -60% 50%); }
+  }
+
+  /* Home hero: the words rise, the portrait unfolds from a diamond. */
+  .hero h1, .hero p, .hero .row { animation: rise .9s cubic-bezier(.2, .8, .2, 1) both; }
+  .hero p { animation-delay: .1s; }
+  .hero .row { animation-delay: .2s; }
+  .hero .offer { animation-delay: .3s; }
+  .hero figure img { animation: unfold 1.3s .15s cubic-bezier(.7, 0, .2, 1) backwards; }
+  @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+  @keyframes unfold {
+    from { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); }
+    to { clip-path: polygon(50% -50%, 150% 50%, 50% 150%, -50% 50%); }
+  }
+
+  /* Sections arrive as you reach them. */
+  .wait { opacity: 0; transform: translateY(26px); }
+  .arrive { transition: opacity .7s ease, transform .7s cubic-bezier(.2, .8, .2, 1); transition-delay: var(--delay, 0s); }
 }
-@keyframes iris { from { clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); } to { clip-path: circle(160% at var(--x, 50%) var(--y, 50%)); } }
-@keyframes veil-out { to { opacity: .35; transform: scale(.98); } }
 
-/* ---------- Opening: a yantra draws itself, once per visit ---------- */
-.intro-veil { display: none; }
-.intro .intro-veil { display: grid; place-items: center; position: fixed; inset: 0; z-index: 200; background: #0d0a1e; animation: lift .7s 1.5s cubic-bezier(.7, 0, .2, 1) forwards; }
-.intro-veil svg { width: min(240px, 60vw); fill: none; stroke: #f0cf7e; stroke-width: .7; }
-.intro-veil circle, .intro-veil path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.3s ease forwards; }
-.intro-veil text { fill: #f0cf7e; stroke: none; font-size: 54px; text-anchor: middle; opacity: 0; animation: appear .6s .7s forwards; }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes appear { to { opacity: 1; } }
-@keyframes lift { to { clip-path: circle(0 at 50% 50%); visibility: hidden; } }
-.intro .intro-veil { clip-path: circle(100% at 50% 50%); }
-
-.split-line-mask { padding-bottom: .12em; margin-bottom: -.12em; }
-
-.closer { overflow: hidden; }
-.mandala { position: absolute; z-index: -1; width: 760px; max-width: none; left: 50%; top: 50%; translate: -50% -50%; fill: none; stroke: rgb(240 207 126 / .14); stroke-width: .35; }
-
-.progress { position: fixed; top: 0; left: 0; height: 2px; width: 100%; z-index: 60; transform-origin: left; scale: 0 1; background: linear-gradient(90deg, #a8172d, #e8761c, #f0cf7e); }
+/* Older browsers: a maroon diamond closes over the page and opens on the next one. */
+.wipe-out body::after, .wipe-in body::after { content: ''; position: fixed; inset: 0; z-index: 999; background: var(--sindoor); pointer-events: none; }
+.wipe-out body::after { animation: cover .42s cubic-bezier(.7, 0, .3, 1) both; }
+.wipe-in body::after { animation: uncover .55s cubic-bezier(.7, 0, .3, 1) both; }
+@keyframes cover {
+  from { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); }
+  to { clip-path: polygon(50% -60%, 160% 50%, 50% 160%, -60% 50%); }
+}
+@keyframes uncover {
+  from { clip-path: polygon(50% -60%, 160% 50%, 50% 160%, -60% 50%); }
+  to { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); }
+}

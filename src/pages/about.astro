@@ -15,7 +15,7 @@ const expertise = [['Medical Astrology', 'Studying planetary tendencies linked t
         <p>Medical Astrologer, Vedic Astrology expert, Vastu and Numerology consultant and social activist.</p>
         <div class="row"><a class="btn btn-gold" href="/book/">Book a consultation</a></div>
       </div>
-      <Image src={guruji} alt={SITE.guru} widths={[320, 480, 720]} sizes="(max-width: 800px) 80vw, 360px" loading="eager" />
+      <Image style="view-transition-name: guruji" src={guruji} alt={SITE.guru} widths={[320, 480, 720]} sizes="(max-width: 800px) 80vw, 360px" loading="eager" />
     </div>
   </section>
   <section class="block">
@@ -42,7 +42,7 @@ const expertise = [['Medical Astrology', 'Studying planetary tendencies linked t
 <style>
   .two { display: grid; gap: 3rem; align-items: center; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
   .two.top { align-items: start; }
-  .two :global(img) { width: min(360px, 100%); margin-inline: auto; border-radius: 300px 300px 18px 18px; }
+  .two :global(img) { width: min(360px, 100%); margin-inline: auto; border-radius: var(--radius); }
   h2 + p, p + p { margin-top: 1rem; }
   ul { padding-left: 1.1rem; }
   li { margin-block: .45rem; }
