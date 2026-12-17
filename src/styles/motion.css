@@ -1,0 +1,27 @@
+/* ---------- Page and theme transitions: a circle of light opens from where you clicked ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  header.top { view-transition-name: header; }
+  ::view-transition-old(root) { animation: veil-out .8s ease both; }
+  ::view-transition-new(root) { animation: iris .85s cubic-bezier(.65, 0, .25, 1) both; mix-blend-mode: normal; }
+}
+@keyframes iris { from { clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); } to { clip-path: circle(160% at var(--x, 50%) var(--y, 50%)); } }
+@keyframes veil-out { to { opacity: .35; transform: scale(.98); } }
+
+/* ---------- Opening: a yantra draws itself, once per visit ---------- */
+.intro-veil { display: none; }
+.intro .intro-veil { display: grid; place-items: center; position: fixed; inset: 0; z-index: 200; background: #0d0a1e; animation: lift .7s 1.5s cubic-bezier(.7, 0, .2, 1) forwards; }
+.intro-veil svg { width: min(240px, 60vw); fill: none; stroke: #f0cf7e; stroke-width: .7; }
+.intro-veil circle, .intro-veil path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.3s ease forwards; }
+.intro-veil text { fill: #f0cf7e; stroke: none; font-size: 54px; text-anchor: middle; opacity: 0; animation: appear .6s .7s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes appear { to { opacity: 1; } }
+@keyframes lift { to { clip-path: circle(0 at 50% 50%); visibility: hidden; } }
+.intro .intro-veil { clip-path: circle(100% at 50% 50%); }
+
+.split-line-mask { padding-bottom: .12em; margin-bottom: -.12em; }
+
+.closer { overflow: hidden; }
+.mandala { position: absolute; z-index: -1; width: 760px; max-width: none; left: 50%; top: 50%; translate: -50% -50%; fill: none; stroke: rgb(240 207 126 / .14); stroke-width: .35; }
+
+.progress { position: fixed; top: 0; left: 0; height: 2px; width: 100%; z-index: 60; transform-origin: left; scale: 0 1; background: linear-gradient(90deg, #a8172d, #e8761c, #f0cf7e); }

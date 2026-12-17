@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { FAQS } from '../data/site';
+---
+<Base title="Book a Consultation" description="Book a call with Dr. Om Shandilya. First 2 minutes free, then ₹30 per minute.">
+  <section class="night page-hero">
+    <div class="wrap"><span class="eyebrow">Hindi &amp; English</span><h1>First 2 minutes <em>free</em></h1><p>After that, ₹30 per minute (regular ₹51). Phone, WhatsApp video or a visit to the centre.</p></div>
+  </section>
+  <section class="block">
+    <div class="wrap two">
+      <div class="card"><h2>Your details</h2><EnquiryForm /></div>
+      <div>{FAQS.map(([q, a]) => <details class="faq"><summary>{q}</summary><p>{a}</p></details>)}</div>
+    </div>
+  </section>
+</Base>
+<style>
+  .two { display: grid; gap: 2.5rem; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  h2 { font-size: 1.6rem; margin-bottom: .6rem; }
+</style>

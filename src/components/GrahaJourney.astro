@@ -1,0 +1,69 @@
+---
+/** The nine grahas as a side-scrolling journey, each showing the rashi it is in today. */
+import { GRAHAS, RASHIS, positions } from '../lib/jyotish';
+
+const INFO: Record<string, [string, string, string]> = {
+  Su: ['Sunday', 'Ruby', 'Soul, confidence, father and authority'],
+  Mo: ['Monday', 'Pearl', 'Mind, emotions, mother and peace'],
+  Ma: ['Tuesday', 'Red Coral', 'Courage, energy, siblings and property'],
+  Me: ['Wednesday', 'Emerald', 'Intellect, speech, study and trade'],
+  Ju: ['Thursday', 'Yellow Sapphire', 'Wisdom, children, teachers and fortune'],
+  Ve: ['Friday', 'Diamond', 'Love, marriage, beauty and comfort'],
+  Sa: ['Saturday', 'Blue Sapphire', 'Discipline, work, patience and karma'],
+  Ra: ['—', 'Hessonite (Gomed)', 'Ambition, foreign lands and sudden change'],
+  Ke: ['—', 'Cat’s Eye', 'Detachment, intuition and liberation'],
+};
+const now = positions(new Date());
+---
+<section class="night journey">
+  <div class="wrap intro-text">
+    <span class="eyebrow">Navagraha</span>
+    <h2>Nine grahas, <em>one life</em></h2>
+  </div>
+  <div class="viewport">
+    <ol data-journey>
+      {GRAHAS.map((g) => (
+        <li style={`--c:${g.color}`}>
+          <div class="orbit"><span class={`orb ${g.key}`}></span></div>
+          <p class="hi">{g.hi}</p>
+          <h3>{g.name} <small>{g.en}</small></h3>
+          <p class="governs">{INFO[g.key][2]}</p>
+          <dl>
+            <div><dt>Today in</dt><dd data-in={g.key}>{RASHIS[now.find((p) => p.key === g.key)!.rashi]}</dd></div>
+            <div><dt>Day</dt><dd>{INFO[g.key][0]}</dd></div>
+            <div><dt>Stone</dt><dd>{INFO[g.key][1]}</dd></div>
+          </dl>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { RASHIS, positions } from '../lib/jyotish';
+  for (const p of positions(new Date())) {
+    const el = document.querySelector(`[data-in="${p.key}"]`);
+    if (el) el.textContent = RASHIS[p.rashi];
+  }
+</script>
+
+<style>
+  .journey { padding-block: 5rem; overflow: hidden; }
+  .journey.pinned { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-block: 90px 2rem; }
+  .intro-text { margin-bottom: 2rem; }
+  .viewport { overflow-x: auto; scrollbar-width: thin; }
+  .pinned .viewport { overflow: visible; }
+  ol { display: flex; gap: 1.2rem; list-style: none; width: max-content; padding-inline: max(1.25rem, (100vw - 1180px) / 2); }
+  li { width: min(300px, 78vw); padding: 1.6rem; border: 1px solid rgb(240 207 126 / .22);  text-align: center; }
+  .orbit { width: 130px; height: 130px; margin: 0 auto .8rem; display: grid; place-items: center; border: 1px dashed rgb(240 207 126 / .35); border-radius: 50%; animation: spin 40s linear infinite; }
+  .orb { width: 82px; height: 82px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #fff, var(--c) 38%, #160f2e 100%);  }
+  .orb.Sa { outline: 3px solid rgb(142 162 255 / .5); outline-offset: -4px; border-radius: 50%; scale: 1 .92; }
+  .orb.Ra, .orb.Ke { background: radial-gradient(circle at 70% 70%, var(--c), #0b0818 62%); }
+  @keyframes spin { to { rotate: 360deg; } }
+  .hi { font-size: 1.3rem; color: var(--c); }
+  h3 small { display: block; font: 600 .7rem var(--body); letter-spacing: .18em; text-transform: uppercase; opacity: .65; }
+  .governs { min-height: 3.4em; margin-block: .6rem 1rem; font-size: .9rem; color: #c9bfdc; }
+  dl div { display: flex; justify-content: space-between; gap: .5rem; border-top: 1px solid rgb(240 207 126 / .18); padding-block: .4rem; font-size: .82rem; }
+  dt { color: #a99cc0; }
+  dd { font-weight: 700; }
+</style>

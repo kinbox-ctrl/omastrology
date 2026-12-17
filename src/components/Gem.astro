@@ -1,0 +1,60 @@
+---
+/** Original vector artwork of a stone: faceted, pearl or cabochon. */
+import type { Cut } from '../data/gems';
+const { color, cut, id } = Astro.props as { color: string; cut: Cut; id: string };
+
+const ring = (n: number, rx: number, ry: number, turn = 0) =>
+  Array.from({ length: n }, (_, i) => {
+    const a = ((i + turn) / n) * Math.PI * 2 - Math.PI / 2;
+    return [100 + rx * Math.cos(a), 100 + ry * Math.sin(a)];
+  });
+const pts = (p: number[][]) => p.map((q) => q.map((v) => v.toFixed(1)).join(',')).join(' ');
+const smooth = cut === 'pearl' || cut === 'dome' || cut === 'eye' || cut === 'seed';
+
+const n = cut === 'hex' ? 6 : cut === 'step' ? 8 : cut === 'round' ? 16 : 12;
+const [rx, ry] = cut === 'oval' ? [66, 86] : cut === 'step' ? [72, 86] : [84, 84];
+const turn = cut === 'step' || cut === 'hex' ? 0.5 : 0;
+const outer = ring(n, rx, ry, turn);
+const mid = ring(n, rx * 0.76, ry * 0.76, cut === 'step' ? turn : turn + 0.5);
+const table = ring(n, rx * 0.48, ry * 0.48, turn);
+// Facets alternate light and shade, brightest towards the upper left.
+const shade = (i: number, k: number) => {
+  const light = Math.cos((i / n) * Math.PI * 2 + 0.8) * 0.3 + ((i + k) % 2 ? 0.22 : -0.18);
+  return { fill: light > 0 ? '#fff' : '#000', opacity: Math.min(Math.abs(light), 0.55).toFixed(2) };
+};
+const facets = outer.flatMap((o, i) => {
+  const next = (i + 1) % n;
+  return cut === 'step'
+    ? [{ p: [o, outer[next], mid[next], mid[i]], ...shade(i, 0) }, { p: [mid[i], mid[next], table[next], table[i]], ...shade(i, 1) }]
+    : [
+        { p: [o, outer[next], mid[i]], ...shade(i, 0) },
+        { p: [o, mid[(i - 1 + n) % n], mid[i]], ...shade(i, 1) },
+        { p: [mid[i], table[next], table[i]], ...shade(i, 0) },
+        { p: [mid[i], outer[next], table[next]], ...shade(i, 1) },
+      ];
+});
+const uid = `g-${id}`;
+---
+<svg viewBox="0 0 200 200" aria-hidden="true">
+  <defs>
+    <radialGradient id={uid} cx="36%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#fff" />
+      <stop offset={cut === 'pearl' ? '0.45' : '0.22'} stop-color={color} />
+      <stop offset="1" stop-color={cut === 'pearl' ? '#8d7f9c' : '#14060c'} />
+    </radialGradient>
+  </defs>
+  {smooth ? (
+    <Fragment>
+      <ellipse cx="100" cy="100" rx={cut === 'pearl' ? 80 : 66} ry={cut === 'pearl' ? 80 : 84} fill={`url(#${uid})`} />
+      {cut === 'pearl' && <ellipse cx="112" cy="128" rx="44" ry="24" fill="#ffd9e8" opacity=".28" />}
+      {cut === 'eye' && <path d="M104 20Q90 100 104 180" stroke="#f7ffd0" stroke-width="7" fill="none" opacity=".85" stroke-linecap="round" />}
+      <ellipse cx="74" cy="62" rx="20" ry="11" fill="#fff" opacity=".8" transform="rotate(-35 74 62)" />
+    </Fragment>
+  ) : (
+    <Fragment>
+      <polygon points={pts(outer)} fill={color} />
+      {facets.map((f) => <polygon points={pts(f.p)} fill={f.fill} fill-opacity={f.opacity} stroke="#fff" stroke-opacity=".22" stroke-width=".6" />)}
+      <polygon points={pts(table)} fill={`url(#${uid})`} fill-opacity=".75" stroke="#fff" stroke-opacity=".5" stroke-width=".8" />
+    </Fragment>
+  )}
+</svg>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://www.omastrology1973.com/sitemap-index.xml

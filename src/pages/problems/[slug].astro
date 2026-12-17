@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import { PROBLEMS, wa, type Problem } from '../../data/site';
+
+export function getStaticPaths() {
+  return PROBLEMS.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Problem };
+---
+<Base title={`${p.title}: Astrology Guidance`} description={p.intro}>
+  <section class="night page-hero">
+    <div class="wrap">
+      <span class="eyebrow">{p.hi}</span>
+      <h1>{p.title} <em>guidance</em></h1>
+      <p>{p.intro}</p>
+      <div class="row">
+        <a class="btn btn-gold" href="#enquire">Book a consultation</a>
+        <a class="btn btn-ghost" href={wa(`Namaste Guruji, I need help with: ${p.title}.`)}><Icon name="whatsapp" size={18} /> WhatsApp privately</a>
+      </div>
+    </div>
+  </section>
+  <section class="block">
+    <div class="wrap two">
+      <div class="card"><h2>What Guruji looks at</h2><ul>{p.looks.map((x) => <li>{x}</li>)}</ul></div>
+      <div class="card"><h2>People come to us for</h2><ul>{p.helps.map((x) => <li>{x}</li>)}</ul></div>
+    </div>
+  </section>
+  <section class="block sand" id="enquire">
+    <div class="wrap narrow">
+      <div class="head center"><span class="eyebrow">Private and confidential</span><h2>Tell us what is happening</h2></div>
+      <div class="card"><EnquiryForm selected={p.title} /></div>
+    </div>
+  </section>
+  <section class="block">
+    <div class="wrap">
+      <h2>Other concerns</h2>
+      <div class="row others">{PROBLEMS.filter((x) => x.slug !== p.slug).map((x) => <a class="btn btn-ghost" href={`/problems/${x.slug}/`}>{x.title}</a>)}</div>
+    </div>
+  </section>
+</Base>
+<style>
+  .two { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+  .narrow { max-width: 760px; }
+  h2 { font-size: 1.6rem; }
+  ul { padding-left: 1.1rem; }
+  li { margin-block: .5rem; }
+  .others { margin-top: 1.2rem; }
+</style>

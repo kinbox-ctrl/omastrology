@@ -1,0 +1,158 @@
+---
+import { SITE } from '../data/site';
+import Icon from './Icon.astro';
+---
+<section class="night cosmos" data-nostars>
+  <canvas data-sky aria-label="A live 3D view of the nine grahas in the zodiac"></canvas>
+  <p class="tip" data-tip hidden></p>
+  <p class="year" data-year aria-hidden="true"></p>
+
+  <div class="wrap">
+    <div class="copy">
+      <span class="eyebrow">Jyotish &amp; Vastu · New Delhi</span>
+      <div data-ask>
+        <h1>The sky on the day<br /><em>you were born.</em></h1>
+        <p class="lead">Enter your date of birth to see where the Moon and planets stood.</p>
+        <form class="rewind" data-rewind data-wa={SITE.whatsapp}>
+          <label><span>Your date of birth</span><input type="date" name="date" min="1900-01-01" required /></label>
+          <button type="submit">Show my sky <Icon name="arrow" size={18} /></button>
+        </form>
+        <p class="with">With <b>{SITE.guru}</b> · 30+ years · Kashi tradition<br /><a href="/book/">Or talk to Guruji now, first 2 minutes free →</a></p>
+      </div>
+      <div class="reveal" data-result aria-live="polite" hidden></div>
+    </div>
+  </div>
+  <p class="hint">Planetary positions as of this moment</p>
+</section>
+
+<script>
+  import { NAKSHATRAS, RASHIS, GRAHAS, describe, mahadashas, sidereal, zonedToUtc } from '../lib/jyotish';
+  import type { Cosmos } from '../lib/cosmos';
+
+  const host = document.querySelector<HTMLElement>('.cosmos');
+  if (host) {
+    const form = host.querySelector<HTMLFormElement>('[data-rewind]')!;
+    const ask = host.querySelector<HTMLElement>('[data-ask]')!;
+    const result = host.querySelector<HTMLElement>('[data-result]')!;
+    const year = host.querySelector<HTMLElement>('[data-year]')!;
+    const input = form.querySelector('input')!;
+    input.max = new Date().toLocaleDateString('en-CA');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Three.js is loaded separately so the text and form work immediately, even without WebGL.
+    let cosmos: Cosmos | undefined;
+    const ready = import('../lib/cosmos')
+      .then(({ startCosmos }) => startCosmos(host, host.querySelector('[data-sky]')!, host.querySelector('[data-tip]')!))
+      .then((c) => { cosmos = c; host.classList.add('live'); })
+      .catch(() => host.classList.add('flat'));
+
+    const travel = (from: number, to: number, ms: number) => new Promise<void>((done) => {
+      if (!cosmos || still) { cosmos?.setDate(new Date(to)); return done(); }
+      let start = 0;
+      const step = (time: number) => {
+        start ||= time;
+        const t = Math.min((time - start) / ms, 1);
+        const eased = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+        const now = new Date(from + (to - from) * eased);
+        cosmos!.setDate(now);
+        year.textContent = String(now.getFullYear());
+        if (t < 1) requestAnimationFrame(step); else done();
+      };
+      requestAnimationFrame(step);
+    });
+
+    let shown = Date.now();
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const date = input.value;
+      const birth = zonedToUtc(date, '12:00', 'Asia/Kolkata');
+      const button = form.querySelector('button')!;
+      button.disabled = true;
+      await ready;
+      host.classList.add('travelling');
+      cosmos?.dive(true);
+      await travel(Date.now(), birth.getTime(), 3800);
+      shown = birth.getTime();
+      host.classList.remove('travelling');
+
+      const lon = sidereal('Mo', birth);
+      const moon = describe(lon);
+      const [early, late] = ['00:00', '23:59'].map((t) => describe(sidereal('Mo', zonedToUtc(date, t, 'Asia/Kolkata'))));
+      const unsure = early.rashi !== late.rashi || early.nakshatra !== late.nakshatra;
+      const running = mahadashas(birth, lon).find((d) => d.start.getTime() <= Date.now() && Date.now() < d.end.getTime());
+      const when = birth.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
+      try { sessionStorage.birth = date; } catch {}
+      const message = `Namaste Guruji, I was born on ${date}. Your website shows my Moon sign as ${RASHIS[moon.rashi]}. I would like a reading.`;
+      result.innerHTML = `
+        <p class="on">The sky on ${when}</p>
+        <h2>${unsure ? 'Your Moon was near' : 'Your Moon sign is'} <em>${RASHIS[moon.rashi]}</em></h2>
+        <dl>
+          <div><dt>Nakshatra</dt><dd>${NAKSHATRAS[moon.nakshatra]}</dd></div>
+          <div><dt>Sun sign (sidereal)</dt><dd>${RASHIS[describe(sidereal('Su', birth)).rashi]}</dd></div>
+          ${running ? `<div><dt>Mahadasha now</dt><dd>${GRAHAS.find((g) => g.key === running.key)!.name}</dd></div>` : ''}
+        </dl>
+        <p class="note">${unsure ? 'The Moon changed sign or nakshatra that day, so your birth time is needed to be sure.' : 'Calculated for noon IST. Add your birth time and city for an exact chart.'}</p>
+        <div class="row">
+          <a class="btn btn-gold" href="/kundli/">See my full Kundli</a>
+          <a class="btn btn-ghost" href="https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(message)}">Ask Guruji</a>
+          <button type="button" class="again">Back to today</button>
+        </div>`;
+      ask.hidden = true;
+      result.hidden = false;
+      button.disabled = false;
+      result.querySelector<HTMLButtonElement>('.again')!.addEventListener('click', async () => {
+        result.hidden = true;
+        ask.hidden = false;
+        cosmos?.dive(false);
+        host.classList.add('travelling');
+        await travel(shown, Date.now(), 2200);
+        host.classList.remove('travelling');
+      });
+    });
+  }
+</script>
+
+<style is:global>
+  .cosmos { min-height: max(700px, 100svh - 36px); display: flex; align-items: center; overflow: hidden; background: #121117; }
+  .cosmos canvas[data-sky] { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; opacity: 0; transition: opacity 1.4s; }
+  .cosmos.live canvas[data-sky] { opacity: 1; }
+  .cosmos.flat { background: radial-gradient(900px 600px at 75% 40%, #24202c, #121117 70%); }
+  .cosmos::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgb(18 17 23 / .92) 8%, rgb(18 17 23 / .55) 34%, transparent 55%); }
+  .cosmos .copy { max-width: 560px; }
+  .cosmos h1 { font-size: clamp(2.8rem, 5.4vw, 4.8rem); }
+  .cosmos .lead { margin-block: 1.2rem 1.8rem; color: #cfc8ba; font-size: 1.05rem; }
+  .rewind { display: flex; gap: 1rem; align-items: stretch; border-bottom: 1px solid rgb(205 178 122 / .7); padding-bottom: .6rem; }
+  .rewind label { flex: 1; display: grid; min-width: 0; }
+  .rewind span { font-size: .62rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #cdb27a; padding-top: .2rem; }
+  .rewind input { background: none; border: 0; padding: 0; color: #fff; font-size: 1.1rem; color-scheme: dark; border-radius: 0; }
+  .rewind button { display: flex; align-items: center; gap: .6rem; border: 0; border-radius: 2px; padding: .9rem 1.4rem; font: 700 .72rem var(--body); letter-spacing: .16em; text-transform: uppercase; color: #17140e; background: #cdb27a; cursor: pointer; white-space: nowrap; }
+  .rewind button:disabled { opacity: .6; cursor: wait; }
+  .with { margin-top: 1.6rem; font-size: .85rem; color: #aaa395; }
+  .with a { color: #cdb27a; }
+  .reveal { padding: 2rem; border: 1px solid rgb(205 178 122 / .4); background: rgb(18 17 23 / .82); backdrop-filter: blur(12px); animation: rise .8s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes rise { from { opacity: 0; transform: translateY(30px) scale(.96); } }
+  .reveal .on { font-size: .72rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #cdb27a; }
+  .reveal h2 { font-size: clamp(2rem, 4vw, 3.1rem); margin-block: .5rem 1rem; }
+  .reveal dl { display: flex; flex-wrap: wrap; gap: 1.6rem; }
+  .reveal dt { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: #948d80; }
+  .reveal dd { font: 600 1.45rem var(--display); }
+  .reveal .note { font-size: .82rem; color: #aaa395; margin-block: 1rem; }
+  .again { background: none; border: 0; color: #cfc8ba; text-decoration: underline; cursor: pointer; font: 600 .85rem var(--body); }
+  .year { position: absolute; right: 4vw; bottom: 3rem; font: 600 clamp(4rem, 14vw, 12rem)/1 var(--display); color: rgb(240 207 126 / .85); opacity: 0; transition: opacity .5s; pointer-events: none; font-variant-numeric: tabular-nums; }
+  .travelling .year { opacity: 1; }
+  .travelling .copy { opacity: .15; }
+  .cosmos .copy { transition: opacity .5s; }
+  .tip { position: absolute; left: 14px; top: 14px; z-index: 2; pointer-events: none; padding: .35rem .8rem; border-radius: 99px; background: #fff7e3; color: #2a1a10; font-size: .8rem; font-weight: 800; white-space: nowrap; }
+  .hint { position: absolute; left: 70%; bottom: 4.2rem; translate: -50% 0; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: #847d71; white-space: nowrap; }
+  @media (max-width: 900px) {
+    .cosmos { align-items: flex-end; min-height: max(820px, 100svh); padding-bottom: 6rem; }
+    .cosmos::after { background: linear-gradient(transparent 32%, rgb(18 17 23 / .9) 56%); }
+    .cosmos h1 { font-size: 2.6rem; }
+    .hint { display: none; }
+    .year { right: 50%; translate: 50% 0; bottom: auto; top: 30%; }
+  }
+  @media (max-width: 520px) {
+    .rewind { flex-direction: column; }
+        .rewind button { justify-content: center; }
+  }
+</style>

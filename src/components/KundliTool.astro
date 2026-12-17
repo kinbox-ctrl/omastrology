@@ -1,0 +1,150 @@
+---
+import { SITE } from '../data/site';
+const CITIES: [string, number, number, string?][] = [
+  ['New Delhi', 28.61, 77.21], ['Agra', 27.18, 78.01], ['Ahmedabad', 23.02, 72.57], ['Amritsar', 31.63, 74.87], ['Bengaluru', 12.97, 77.59],
+  ['Bhopal', 23.26, 77.41], ['Bhubaneswar', 20.3, 85.82], ['Chandigarh', 30.73, 76.78], ['Chennai', 13.08, 80.27], ['Dehradun', 30.32, 78.03],
+  ['Faridabad', 28.41, 77.32], ['Ghaziabad', 28.67, 77.45], ['Gorakhpur', 26.76, 83.37], ['Gurugram', 28.46, 77.03], ['Guwahati', 26.14, 91.74],
+  ['Hyderabad', 17.39, 78.49], ['Indore', 22.72, 75.86], ['Jaipur', 26.91, 75.79], ['Jammu', 32.73, 74.86], ['Jamshedpur', 22.8, 86.2],
+  ['Kanpur', 26.45, 80.33], ['Kochi', 9.93, 76.27], ['Kolkata', 22.57, 88.36], ['Lucknow', 26.85, 80.95], ['Ludhiana', 30.9, 75.86],
+  ['Meerut', 28.98, 77.71], ['Mumbai', 19.08, 72.88], ['Nagpur', 21.15, 79.09], ['Noida', 28.54, 77.39], ['Patna', 25.59, 85.14],
+  ['Prayagraj', 25.44, 81.85], ['Pune', 18.52, 73.86], ['Raipur', 21.25, 81.63], ['Ranchi', 23.34, 85.31], ['Surat', 21.17, 72.83],
+  ['Varanasi', 25.32, 82.97], ['Kathmandu', 27.72, 85.32, 'Asia/Kathmandu'], ['Dubai', 25.2, 55.27, 'Asia/Dubai'], ['Singapore', 1.35, 103.82, 'Asia/Singapore'],
+  ['London', 51.51, -0.13, 'Europe/London'], ['New York', 40.71, -74.01, 'America/New_York'], ['Chicago', 41.88, -87.63, 'America/Chicago'],
+  ['San Francisco', 37.77, -122.42, 'America/Los_Angeles'], ['Toronto', 43.65, -79.38, 'America/Toronto'], ['Sydney', -33.87, 151.21, 'Australia/Sydney'],
+];
+---
+<div class="tool">
+  <form class="card form" id="kform" data-wa={SITE.whatsapp}>
+    <label class="field full">Name<input name="name" autocomplete="name" /></label>
+    <label class="field">Date of birth<input name="date" type="date" min="1900-01-01" required /></label>
+    <label class="field">Time of birth<input name="time" type="time" /></label>
+    <label class="field full">Nearest city of birth
+      <select name="city">{CITIES.map(([n, la, lo, tz]) => <option value={`${la},${lo},${tz ?? 'Asia/Kolkata'}`}>{n}</option>)}</select>
+    </label>
+    <p class="full muted small">Leave the time empty if you don’t know it. You will get your Moon sign and planets, without a Lagna chart.</p>
+    <button class="btn btn-primary full" type="submit">Show my Kundli</button>
+  </form>
+
+  <div class="result" id="kresult" aria-live="polite">
+    <div class="empty card">
+      <svg viewBox="0 0 400 400" aria-hidden="true"><path d="M2 2H398V398H2ZM2 2 398 398M398 2 2 398M200 2 398 200 200 398 2 200Z" /></svg>
+      <p>Your chart will appear here.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { GRAHAS, NAKSHATRAS, RASHIS, ascendant, describe, mahadashas, positions, zonedToUtc } from '../lib/jyotish';
+
+  // Centre of each house in the North Indian chart, house 1 first, anticlockwise.
+  const HOUSES = [[200, 100], [100, 42], [42, 100], [100, 200], [42, 300], [100, 358], [200, 300], [300, 358], [358, 300], [300, 200], [358, 100], [300, 42]];
+  const form = document.getElementById('kform') as HTMLFormElement;
+  const out = document.getElementById('kresult')!;
+  const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const month = (d: Date) => d.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+  (form.elements.namedItem('date') as HTMLInputElement).max = new Date().toLocaleDateString('en-CA');
+
+  // A date entered on the home page is carried over, without putting it in the address bar.
+  try { if (sessionStorage.birth) (form.elements.namedItem('date') as HTMLInputElement).value = sessionStorage.birth; } catch {}
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const get = (k: string) => String(data.get(k) ?? '');
+    const [lat, lon, zone] = get('city').split(',');
+    const time = get('time');
+    const birth = zonedToUtc(get('date'), time || '12:00', zone);
+    const list = positions(birth);
+    const moon = list.find((p) => p.key === 'Mo')!;
+    const lagna = time ? describe(ascendant(birth, Number(lat), Number(lon))) : null;
+    // Without a birth time the chart is drawn from the Moon sign (Chandra Kundli).
+    const first = lagna ? lagna.rashi : moon.rashi;
+
+    // The Moon can change sign or nakshatra during the day; say so when the time is unknown.
+    let unsure = '';
+    if (!time) {
+      const [a, b] = ['00:00', '23:59'].map((t) => positions(zonedToUtc(get('date'), t, zone)).find((p) => p.key === 'Mo')!);
+      if (a.rashi !== b.rashi) unsure = `The Moon moved from ${RASHIS[a.rashi]} to ${RASHIS[b.rashi]} that day, so your Moon sign depends on the birth time.`;
+      else if (a.nakshatra !== b.nakshatra) unsure = 'The Moon changed nakshatra that day, so the nakshatra and dasha depend on the birth time.';
+    }
+
+    const chart = HOUSES.map(([x, y], house) => {
+      const sign = (first + house) % 12;
+      const here = list.filter((p) => p.rashi === sign);
+      const planets = here.map((p, i) => {
+        const g = GRAHAS.find((q) => q.key === p.key)!;
+        const row = Math.floor(i / 3);
+        const inRow = Math.min(3, here.length - row * 3);
+        return `<text class="pl" x="${x + ((i % 3) - (inRow - 1) / 2) * 24}" y="${y + 6 + row * 18}">${g.hi}</text>`;
+      }).join('');
+      return `<text class="sg" x="${x}" y="${y - 16}">${sign + 1}</text>${planets}`;
+    }).join('');
+
+    const now = Date.now();
+    const periods = mahadashas(birth, moon.lon);
+    const rows = list.map((p) => {
+      const g = GRAHAS.find((q) => q.key === p.key)!;
+      return `<tr><th>${g.name} <small>${g.en}</small></th><td>${RASHIS[p.rashi]}</td><td>${Math.floor(p.degree)}°${String(Math.floor((p.degree % 1) * 60)).padStart(2, '0')}′</td><td>${NAKSHATRAS[p.nakshatra]} (${p.pada})${p.retro && p.key !== 'Ra' && p.key !== 'Ke' ? ' · R' : ''}</td></tr>`;
+    }).join('');
+    const dashas = periods.filter((d) => d.end.getTime() > birth.getTime()).map((d) => {
+      const active = d.start.getTime() <= now && now < d.end.getTime();
+      return `<li class="${active ? 'now' : ''}"><b>${GRAHAS.find((q) => q.key === d.key)!.name}</b><span>${month(d.start < birth ? birth : d.start)} – ${month(d.end)}</span>${active ? '<em>Running now</em>' : ''}</li>`;
+    }).join('');
+
+    const name = get('name').trim();
+    const message = [
+      'Namaste Guruji, I made my Kundli on your website and would like a reading.',
+      name && `Name: ${name}`, `Birth date: ${get('date')}`, `Birth time: ${time || 'not known'}`,
+      `City: ${(form.elements.namedItem('city') as HTMLSelectElement).selectedOptions[0].text}`,
+    ].filter(Boolean).join('\n');
+
+    out.innerHTML = `
+      <h2>${name ? `${escape(name)}’s` : 'Your'} Kundli</h2>
+      <div class="facts">
+        <div><small>Lagna</small><b>${lagna ? RASHIS[lagna.rashi] : 'Needs birth time'}</b></div>
+        <div><small>Moon sign (Rashi)</small><b>${RASHIS[moon.rashi]}</b></div>
+        <div><small>Nakshatra</small><b>${NAKSHATRAS[moon.nakshatra]}, pada ${moon.pada}</b></div>
+        <div><small>Sun sign (sidereal)</small><b>${RASHIS[list[0].rashi]}</b></div>
+      </div>
+      ${unsure ? `<p class="warn">${unsure}</p>` : ''}
+      <figure>
+        <svg class="chart" viewBox="0 0 400 400" role="img" aria-label="${lagna ? 'Lagna' : 'Chandra'} chart; positions are listed in the table below">
+          <path d="M2 2H398V398H2ZM2 2 398 398M398 2 2 398M200 2 398 200 200 398 2 200Z"/>${chart}
+        </svg>
+        <figcaption>${lagna ? 'Lagna chart (D1)' : 'Chandra (Moon) chart'} · North Indian style · numbers are rashis</figcaption>
+      </figure>
+      <div class="scroll"><table><thead><tr><th>Graha</th><th>Rashi</th><th>Degree</th><th>Nakshatra (pada)</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <h3>Vimshottari Mahadasha</h3>
+      <ol class="dashas">${dashas}</ol>
+      <p class="muted small">Lahiri ayanamsa, mean Rahu. A computed chart is a starting point; dates close to a sign or dasha boundary should be checked by an astrologer.</p>
+      <a class="btn btn-wa" href="https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(message)}">Get this read by Guruji</a>`;
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+</script>
+
+<style is:global>
+  .tool { display: grid; gap: 2rem; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); align-items: start; }
+  @media (max-width: 860px) { .tool { grid-template-columns: minmax(0, 1fr); } }
+  .result { scroll-margin-top: 100px; display: grid; gap: 1.2rem; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  .result .empty { align-items: center; padding: 2.5rem; }
+  .result .empty svg { width: min(320px, 100%); opacity: .35; }
+  .result svg path { fill: none; stroke: var(--gold); stroke-width: 1.5; }
+  .result .chart { width: min(520px, 100%); margin-inline: auto; background: var(--surface); }
+  .result figcaption { text-align: center; font-size: .8rem; color: var(--muted); margin-top: .5rem; }
+  .result text { text-anchor: middle; fill: var(--ink); }
+  .result .sg { font-size: 12px; fill: var(--muted); }
+  .result .pl { font: 17px var(--body); fill: var(--sindoor); }
+  .facts { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .facts div { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: .8rem 1rem; }
+  .facts small { display: block; font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; color: var(--gold); font-weight: 800; }
+  .facts b { font: 500 1.15rem var(--display); }
+  .warn { border-left: 3px solid var(--saffron); padding: .5rem 1rem; background: var(--sand); }
+  .scroll { overflow-x: auto; }
+  .result table { width: 100%; border-collapse: collapse; font-size: .88rem; background: var(--surface); }
+  .result th, .result td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .result th small { color: var(--muted); font-weight: 500; }
+  .dashas { list-style: none; display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .dashas li { display: grid; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: .85rem; }
+  .dashas li.now { border: 2px solid var(--saffron); }
+  .result .btn-wa { justify-self: start; }
+</style>

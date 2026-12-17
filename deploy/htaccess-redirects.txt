@@ -1,0 +1,12 @@
+# Add these lines to the existing .htaccess on the server (do not overwrite it).
+# They send old PHP addresses to the new pages. shop/, blog*.php and legal pages stay as they are.
+Redirect 301 /index.php /
+Redirect 301 /about.php /about/
+Redirect 301 /contact.php /contact/
+Redirect 301 /book-call.php /book/
+Redirect 301 /free-prediction.php /kundli/
+Redirect 301 /medical-astrologist.php /services/#medical
+Redirect 301 /puja-services.php /services/#puja
+RedirectMatch 301 ^/vastu/?$ /services/#vastu
+RedirectMatch 301 ^/problems/(love-problem|marriage-delay|love-marriage|ex-love-back|career-problem|business-loss|family-dispute|negative-energy)(\.php)?$ /problems/$1/
+RedirectMatch 301 ^/problems/(index\.php)?$ /

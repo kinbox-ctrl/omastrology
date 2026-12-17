@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, tel, wa } from '../data/site';
+const map = `https://www.google.com/maps?q=${encodeURIComponent(SITE.address)}&output=embed`;
+---
+<Base title="Contact" description={`Contact Om Astrology: ${SITE.phone}. ${SITE.address}.`}>
+  <section class="night page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Contact</span><h1>Let’s <em>talk</em></h1><p>{SITE.address}</p>
+      <div class="row">
+        <a class="btn btn-gold" href={tel()}><Icon name="phone" size={18} /> {SITE.phone}</a>
+        <a class="btn btn-ghost" href={tel(SITE.phone2)}>{SITE.phone2}</a>
+        <a class="btn btn-ghost" href={wa()}><Icon name="whatsapp" size={18} /> WhatsApp</a>
+        <a class="btn btn-ghost" href={`mailto:${SITE.email}`}>Email</a>
+      </div>
+    </div>
+  </section>
+  <section class="block">
+    <div class="wrap two">
+      <div class="card"><h2>Send a message</h2><EnquiryForm /></div>
+      <div>
+        <h2>Visit the centre</h2>
+        {SITE.hours.map(([d, h]) => <p><b>{d}:</b> {h}</p>)}
+        <iframe src={map} title="Map to Om Astrology" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .two { display: grid; gap: 2.5rem; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  h2 { font-size: 1.6rem; margin-bottom: .6rem; }
+  iframe { width: 100%; height: 380px; border: 0; border-radius: var(--radius); margin-top: 1rem; }
+</style>

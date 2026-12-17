@@ -1,0 +1,56 @@
+---
+const cells = [['vara', 'Day'], ['tithi', 'Tithi'], ['nakshatra', 'Nakshatra'], ['yoga', 'Yoga'], ['sun', 'Sunrise – Sunset'], ['abhijit', 'Abhijit Muhurat'], ['rahu', 'Rahu Kaal']];
+---
+<div class="panchang" data-panchang>
+  <div class="title"><b>आज का पंचांग</b><span>Today’s Panchang · Delhi</span></div>
+  <dl>
+    {cells.map(([key, label]) => (
+      <div class={key}><dt>{label}</dt><dd data-p={key}>—</dd></div>
+    ))}
+  </dl>
+</div>
+
+<script>
+  import { panchang } from '../lib/jyotish';
+
+  const zone = 'Asia/Kolkata';
+  const time = (d: Date) => d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: zone });
+  const until = (d: Date) => {
+    const day = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: zone });
+    return `till ${time(d)}, ${day}`;
+  };
+
+  const render = () => {
+    const p = panchang(new Date());
+    const values: Record<string, [string, string?]> = {
+      vara: [p.vara],
+      tithi: [p.tithi, until(p.tithiEnds)],
+      nakshatra: [p.nakshatra, until(p.nakshatraEnds)],
+      yoga: [p.yoga],
+      sun: [`${time(p.sunrise)} – ${time(p.sunset)}`],
+      abhijit: [`${time(p.abhijit[0])} – ${time(p.abhijit[1])}`, 'Favourable'],
+      rahu: [`${time(p.rahuKaal[0])} – ${time(p.rahuKaal[1])}`, 'Avoid new beginnings'],
+    };
+    for (const [key, [main, note]] of Object.entries(values)) {
+      document.querySelectorAll(`[data-p="${key}"]`).forEach((el) => {
+        el.textContent = main;
+        if (note) el.append(Object.assign(document.createElement('small'), { textContent: note }));
+      });
+    }
+  };
+  render();
+  setInterval(render, 5 * 60_000);
+</script>
+
+<style>
+  .panchang { background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+  .title { display: flex; flex-wrap: wrap; gap: .75rem; align-items: baseline; justify-content: space-between; padding: .9rem 1.2rem; border-bottom: 1px solid var(--line); }
+  .title b { font: 400 1.25rem var(--display); }
+  .title span { font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+  dl { display: flex; flex-wrap: wrap; gap: 1px; background: var(--line); }
+  dl > div { flex: 1 1 155px; background: var(--surface); padding: 1rem 1.2rem; }
+  dt { font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  dd { font: 500 1.05rem var(--display); margin-top: .25rem; }
+  dd :global(small) { display: block; font: 500 .75rem var(--body); color: var(--muted); }
+  .rahu dd { color: var(--sindoor); }
+</style>

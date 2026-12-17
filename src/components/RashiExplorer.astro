@@ -1,0 +1,71 @@
+---
+import { RASHIS } from '../lib/jyotish';
+import { RASHI_INFO, MOON_TRANSIT } from '../data/site';
+---
+<div class="rashis" data-rashis data-themes={JSON.stringify(MOON_TRANSIT)}>
+  <div class="chips" role="group" aria-label="Choose your Moon sign">
+    {RASHIS.map((name, i) => (
+      <button type="button" aria-pressed="false" data-i={i}>
+        <span class="g">{RASHI_INFO[i].symbol + '\uFE0E'}</span>
+        <b>{name}</b>
+        <small>{RASHI_INFO[i].en}</small>
+      </button>
+    ))}
+  </div>
+  <div class="panel" aria-live="polite">
+    {RASHIS.map((name, i) => (
+      <article data-panel={i} hidden={i !== 0}>
+        <div>
+          <h3>{name} <span>{RASHI_INFO[i].hi}</span></h3>
+          <p class="today"><b data-house></b> <span data-theme-text>Choose your sign to see today’s Moon transit.</span></p>
+        </div>
+        <dl>
+          <div><dt>Lord</dt><dd>{RASHI_INFO[i].lord}</dd></div>
+          <div><dt>Element</dt><dd>{RASHI_INFO[i].element}</dd></div>
+          <div><dt>Traditional gemstone</dt><dd>{RASHI_INFO[i].gem}</dd></div>
+        </dl>
+      </article>
+    ))}
+  </div>
+  <p class="muted small">A general Moon-sign reading, not a personal prediction. Do not wear a gemstone without having your full chart checked. <a href="/kundli/">Don’t know your Moon sign?</a></p>
+</div>
+
+<script>
+  import { sidereal } from '../lib/jyotish';
+
+  const box = document.querySelector<HTMLElement>('[data-rashis]');
+  if (box) {
+    const themes: string[] = JSON.parse(box.dataset.themes!);
+    const moon = Math.floor(sidereal('Mo', new Date()) / 30);
+    const buttons = box.querySelectorAll<HTMLButtonElement>('button');
+    const select = (i: number) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)));
+      box.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = Number(p.dataset.panel) !== i));
+      const house = (moon - i + 12) % 12;
+      const panel = box.querySelector(`[data-panel="${i}"]`)!;
+      panel.querySelector('[data-house]')!.textContent = `Today the Moon is in your ${house + 1}${['st', 'nd', 'rd'][house] ?? 'th'} house.`;
+      panel.querySelector('[data-theme-text]')!.textContent = themes[house];
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => select(Number(b.dataset.i))));
+    select(moon);
+  }
+</script>
+
+<style>
+  .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: .6rem; }
+  @media (min-width: 1000px) { .chips { grid-template-columns: repeat(12, 1fr); } }
+  button { display: grid; justify-items: center; gap: .1rem; padding: .9rem .3rem; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; color: var(--ink); font-family: var(--body); }
+  button .g { font-size: 1.6rem; color: var(--sindoor); }
+  button b { font-size: .78rem; }
+  button small { font-size: .66rem; color: var(--muted); }
+  button[aria-pressed='true'] { border-bottom: 2px solid var(--sindoor); background: var(--surface); }
+  button[aria-pressed='true'] .g, button[aria-pressed='true'] small { color: var(--sindoor); }
+  .panel { margin-block: 1.2rem; border-bottom: 1px solid var(--line); padding: 1.6rem 0; }
+  article:not([hidden]) { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+  h3 { font-size: 1.7rem; }
+  h3 span { color: var(--gold); font-size: 1.1rem; }
+  .today { margin-top: .5rem; }
+  dl { display: flex; flex-wrap: wrap; gap: 1.8rem; align-content: center; }
+  dt { font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  dd { font-weight: 700; }
+</style>

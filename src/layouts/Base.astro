@@ -1,0 +1,163 @@
+---
+import '@fontsource-variable/cormorant-garamond';
+import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+import '../styles/motion.css';
+import '@fontsource-variable/manrope';
+import '@fontsource/tiro-devanagari-hindi';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, PROBLEMS, tel, wa } from '../data/site';
+
+const { title, description = 'Vedic astrology, medical astrology and Vastu consultation with Dr. Om Shandilya (Apurva) in New Delhi, online and in person.' } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.guru}, Astrologer & Vastu Consultant in Delhi`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const nav = [['/', 'Home'], ['/kundli/', 'Free Kundli'], ['/services/', 'Services'], ['/about/', 'Guruji'], ['/gemstones/', 'Gems & Shop'], [SITE.blog, 'Blog'], ['/contact/', 'Contact']];
+const ld = {
+  '@context': 'https://schema.org', '@type': 'ProfessionalService', name: SITE.name, url: SITE.url, telephone: SITE.phone, email: SITE.email,
+  address: { '@type': 'PostalAddress', streetAddress: 'B-238, Priyadarshini Vihar, Laxmi Nagar', addressLocality: 'New Delhi', postalCode: '110092', addressCountry: 'IN' },
+  sameAs: [SITE.facebook, SITE.instagram],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#140f2b" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      try {
+        const [x, y] = (sessionStorage.iris || '').split(',');
+        if (y) { document.documentElement.style.setProperty('--x', x + 'px'); document.documentElement.style.setProperty('--y', y + 'px'); }
+        if (!sessionStorage.seen && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro');
+        sessionStorage.seen = '1';
+      } catch {}
+      try { document.documentElement.dataset.theme = localStorage.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch {}
+    </script>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
+    {import.meta.env.PROD && SITE.analyticsId && (
+      <Fragment>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.analyticsId}`}></script>
+        <script is:inline define:vars={{ id: SITE.analyticsId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { dataLayer.push(arguments); }
+          gtag('js', new Date()); gtag('config', id);
+        </script>
+      </Fragment>
+    )}
+  </head>
+  <body>
+    <div class="intro-veil" aria-hidden="true"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" pathLength="1"/><circle cx="100" cy="100" r="72" pathLength="1"/><path pathLength="1" d="M100 10 177.9 145H22.1ZM100 190 22.1 55H177.9Z"/><text x="100" y="118">ॐ</text></svg></div>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+
+    <main id="main"><slot /></main>
+
+    <section class="night closer">
+      <div class="wrap">
+        <span class="eyebrow">Consultation</span>
+        <h2>Speak with Guruji.<br /><em>The first two minutes are free.</em></h2>
+        <div class="row">
+          <a class="btn btn-gold" href="/book/">Book a time</a>
+          <a class="btn btn-ghost" href={wa()}><Icon name="whatsapp" size={18} /> WhatsApp</a>
+          <a class="btn btn-ghost" href={tel()}><Icon name="phone" size={18} /> {SITE.phone}</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap cols">
+        <div>
+          <h3>{SITE.name}</h3>
+          <p>{SITE.guru}<br />{SITE.tagline}</p>
+          <p>{SITE.address}</p>
+        </div>
+        <div>
+          <h4>Guidance for</h4>
+          {PROBLEMS.map((p) => <a href={`/problems/${p.slug}/`}>{p.title}</a>)}
+        </div>
+        <div>
+          <h4>Explore</h4>
+          {nav.slice(1).map(([href, label]) => <a href={href}>{label}</a>)}
+          <a href={SITE.ngo}>MIMFA Foundation</a>
+        </div>
+        <div>
+          <h4>Reach us</h4>
+          <a href={tel()}>{SITE.phone}</a>
+          <a href={tel(SITE.phone2)}>{SITE.phone2}</a>
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          {SITE.hours.map(([d, h]) => <p>{d}: {h}</p>)}
+          <a href={SITE.facebook}>Facebook</a>
+          <a href={SITE.instagram}>Instagram</a>
+        </div>
+      </div>
+      <div class="wrap legal">
+        <p>Astrological guidance is based on traditional belief and is not a substitute for medical, legal or financial advice. Results vary from person to person.</p>
+        <p>© {new Date().getFullYear()} {SITE.name} · <a href={SITE.privacy}>Privacy</a> · <a href={SITE.terms}>Terms</a> · <a href={SITE.disclaimer}>Disclaimer</a></p>
+      </div>
+    </footer>
+
+    <div class="dock">
+      <a href={tel()} class="call"><Icon name="phone" size={20} /><span>Call</span></a>
+      <a href={wa()} class="chat"><Icon name="whatsapp" size={20} /><span>WhatsApp</span></a>
+    </div>
+
+    <script>
+      import { startMotion } from '../lib/motion';
+
+      const root = document.documentElement;
+      const origin = (x: number, y: number) => { root.style.setProperty('--x', `${x}px`); root.style.setProperty('--y', `${y}px`); };
+      // Remember where a link was clicked so the next page opens from that point.
+      addEventListener('click', (e) => {
+        if ((e.target as Element).closest('a[href^="/"]') && e.clientX) {
+          try { sessionStorage.iris = `${e.clientX},${e.clientY}`; } catch {}
+        }
+      });
+      document.getElementById('theme')!.addEventListener('click', (e) => {
+        const flip = () => {
+          root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          try { localStorage.theme = root.dataset.theme; } catch {}
+        };
+        root.classList.remove('intro');
+        origin(e.clientX, e.clientY);
+        if (document.startViewTransition) document.startViewTransition(flip); else flip();
+      });
+      startMotion();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 1rem; top: 1rem; z-index: 100; background: var(--surface); padding: .5rem 1rem; }
+  .closer { text-align: center; padding-block: 5rem; }
+  .closer .row { justify-content: center; margin-top: 1.8rem; }
+  footer { background: var(--sand); padding-block: 3.5rem 2rem; font-size: .9rem; }
+  footer .cols { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  footer a { display: block; text-decoration: none; padding-block: .15rem; }
+  footer a:hover { color: var(--saffron); }
+  footer p { color: var(--muted); margin-top: .5rem; }
+  footer h4 { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin-bottom: .7rem; }
+  footer .legal { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.2rem; font-size: .8rem; }
+  footer .legal a { display: inline; }
+
+  .dock { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; display: flex; gap: .5rem; }
+  .dock a { display: flex; align-items: center; justify-content: center; gap: .4rem; padding: .8rem; border-radius: 99px; color: #fff; text-decoration: none; font-weight: 800; box-shadow: var(--shadow); }
+  .dock .call { background: #a8172d; }
+  .dock .chat { background: #157a43; }
+  .dock span { display: none; }
+  @media (max-width: 640px) {
+    .dock { left: .75rem; right: .75rem; bottom: .75rem; }
+    .dock a { flex: 1; }
+    .dock span { display: inline; }
+    footer { padding-bottom: 6rem; }
+  }
+</style>

@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { SERVICES, wa } from '../data/site';
+---
+<Base title="Astrology & Vastu Services" description="Kundli reading, medical astrology, Vastu, gemstone guidance, palmistry, numerology and puja services in Delhi and online.">
+  <section class="night page-hero">
+    <div class="wrap"><span class="eyebrow">Services</span><h1>Guidance for every <em>turning point</em></h1><p>By phone, WhatsApp video or in person in New Delhi.</p></div>
+  </section>
+  <section class="block">
+    <div class="wrap grid grid-3">
+      {SERVICES.map((s) => (
+        <article class="card" id={s.id}>
+          <span class="medal"><Icon name={s.icon} /></span>
+          <h2>{s.title}</h2>
+          <p>{s.text}</p>
+          <div class="row foot">
+            <a class="btn btn-primary" href="/book/">Book</a>
+            <a class="btn btn-ghost" href={wa(`Namaste Guruji, I want to know about ${s.title}.`)}>Ask</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>
+<style>
+  article { scroll-margin-top: 100px; }
+  article:target { border-color: var(--saffron); box-shadow: var(--shadow); }
+  h2 { font-size: 1.35rem; }
+  .foot { margin-top: auto; padding-top: .8rem; }
+  .foot .btn { padding: .6rem 1.2rem; }
+</style>

@@ -1,0 +1,42 @@
+---
+/** No server needed: the form opens WhatsApp with the message filled in, and the visitor presses send. */
+import { PROBLEMS, SITE } from '../data/site';
+const { selected = '' } = Astro.props;
+---
+<form class="form" data-enquiry data-wa={SITE.whatsapp}>
+  <label class="field">Your name<input name="Name" autocomplete="name" required /></label>
+  <label class="field">Phone number<input name="Phone" type="tel" autocomplete="tel" pattern="[0-9+ \-]{8,18}" required /></label>
+  <label class="field">Topic
+    <select name="Topic" required>
+      <option value="">Select</option>
+      {PROBLEMS.map((p) => <option selected={p.title === selected}>{p.title}</option>)}
+      <option>Kundli reading</option><option>Vastu consultation</option><option>Medical astrology</option><option>Other</option>
+    </select>
+  </label>
+  <label class="field">How should we consult?
+    <select name="Mode"><option>Phone call</option><option>WhatsApp video call</option><option>Visit the Delhi centre</option></select>
+  </label>
+  <label class="field">Preferred date<input name="Date" type="date" /></label>
+  <label class="field">Preferred time<input name="Time" type="time" min="08:00" max="22:00" /></label>
+  <label class="field full">Your question (optional)<textarea name="Question" rows="3"></textarea></label>
+  <div class="full">
+    <button class="btn btn-wa" type="submit">Send on WhatsApp</button>
+    <p class="muted small">WhatsApp opens with your details filled in. Nothing is stored on this website.</p>
+  </div>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-enquiry]').forEach((form) => {
+    const date = form.querySelector<HTMLInputElement>('input[type="date"]')!;
+    date.min = new Date().toLocaleDateString('en-CA');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const lines = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
+      location.href = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(['Namaste Guruji, I would like to book a consultation.', ...lines].join('\n'))}`;
+    });
+  });
+</script>
+
+<style>
+  p { margin-top: .6rem; }
+</style>

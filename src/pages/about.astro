@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import guruji from '../assets/guruji.jpg';
+import { SITE } from '../data/site';
+const creds = ['M.Sc., Banaras Hindu University', 'MBA, Lucknow University', 'Gold Medalist in Health Services', 'ISO Certified Professional Astrologer', 'Doctorate research on the role of planets in human health', 'Author, The Medical Astrology Series (Volume 1)', 'Corporate experience with Tata Steel related industries', 'Founder, MIMFA Foundation (NGO)'];
+const expertise = [['Medical Astrology', 'Studying planetary tendencies linked to health, for preventive guidance.'], ['Vedic Astrology', 'Life events, career, finance and relationships, with practical remedies.'], ['Vastu Consultancy', 'Aligning homes and workplaces.'], ['Numerology & Counselling', 'Motivation and life guidance.']];
+---
+<Base title="About Dr. Om Shandilya" description="Dr. Om Shandilya (Apurva): medical astrologer, Vedic astrology and Vastu consultant with over 30 years of experience.">
+  <section class="night page-hero">
+    <div class="wrap two">
+      <div>
+        <span class="eyebrow">Know your Guru</span>
+        <h1>{SITE.guru}</h1>
+        <p>Medical Astrologer, Vedic Astrology expert, Vastu and Numerology consultant and social activist.</p>
+        <div class="row"><a class="btn btn-gold" href="/book/">Book a consultation</a></div>
+      </div>
+      <Image src={guruji} alt={SITE.guru} widths={[320, 480, 720]} sizes="(max-width: 800px) 80vw, 360px" loading="eager" />
+    </div>
+  </section>
+  <section class="block">
+    <div class="wrap two top">
+      <div>
+        <span class="eyebrow">Spiritual roots</span>
+        <h2>The legacy of <em>Kashi</em></h2>
+        <p>Born into the Pindi ke Tiwari lineage of Saryupari Brahmins from village Bikapur, and blessed by Barambaba of Bikapur and Mrityunjay Mahadev of Daranagar, Dr. Shandilya was born and brought up in Varanasi.</p>
+        <p>The sacred sites of Kashi, from Kashi Vishwanath and Kaal Bhairav to Sankat Mochan and Sarnath, shaped his understanding of karma and destiny. Clients now consult him from India, the USA, the UK, Canada, Australia and beyond.</p>
+      </div>
+      <div class="card">
+        <h3>Qualifications &amp; recognition</h3>
+        <ul>{creds.map((c) => <li>{c}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+  <section class="block sand">
+    <div class="wrap">
+      <div class="head"><span class="eyebrow">Expertise</span><h2>Core specialisations</h2></div>
+      <div class="grid">{expertise.map(([t, d]) => <div class="card" data-reveal><h3>{t}</h3><p>{d}</p></div>)}</div>
+    </div>
+  </section>
+</Base>
+<style>
+  .two { display: grid; gap: 3rem; align-items: center; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+  .two.top { align-items: start; }
+  .two :global(img) { width: min(360px, 100%); margin-inline: auto; border-radius: 300px 300px 18px 18px; }
+  h2 + p, p + p { margin-top: 1rem; }
+  ul { padding-left: 1.1rem; }
+  li { margin-block: .45rem; }
+</style>
