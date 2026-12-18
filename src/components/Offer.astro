@@ -1,0 +1,51 @@
+---
+/** Shared layout for an AGAMI vertical: banner, cards, optional steps and a WhatsApp enquiry. */
+import Base from '../layouts/Base.astro';
+import { wa } from '../data/site';
+interface Props {
+  title: string; heading: string; intro: string; status?: string; description: string;
+  cardsTitle: string; cards: [string, string][];
+  stepsTitle?: string; steps?: [string, string][];
+  note?: string; cta: string; message: string;
+}
+const p = Astro.props;
+---
+<Base title={p.title} description={p.description}>
+  <section class="night page-hero">
+    <div class="wrap">
+      {p.status && <span class="status">{p.status}</span>}
+      <h1>{p.heading}</h1>
+      <p>{p.intro}</p>
+      <div class="row"><a class="btn btn-gold" href={wa(p.message)}>{p.cta}</a></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="head center"><h2>{p.cardsTitle}</h2></div>
+      <div class="grid grid-3">{p.cards.map(([h, t]) => <article class="card" data-rise><h3>{h}</h3><p>{t}</p></article>)}</div>
+    </div>
+  </section>
+
+  {p.steps && (
+    <section class="block sand">
+      <div class="wrap narrow">
+        <div class="head center"><h2>{p.stepsTitle}</h2></div>
+        <ol>{p.steps.map(([h, t]) => <li data-rise><b>{h}</b><span>{t}</span></li>)}</ol>
+      </div>
+    </section>
+  )}
+
+  <slot />
+  {p.note && <p class="wrap note">{p.note}</p>}
+</Base>
+
+<style>
+  .status { display: inline-block; margin-bottom: 1rem; padding: .25rem .9rem; border: 1px solid var(--marigold); border-radius: 99px; color: var(--marigold); font-size: .8rem; font-weight: 700; }
+  .narrow { max-width: 720px; }
+  ol { list-style: none; counter-reset: s; display: grid; gap: .8rem; }
+  li { counter-increment: s; display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; padding: 1rem 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  li::before { content: counter(s); grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--sindoor); color: #fff; font: 600 1.05rem var(--display); }
+  li span { color: var(--muted); font-size: .9rem; }
+  .note { font-size: .85rem; color: var(--muted); padding-block: 1.6rem; }
+</style>

@@ -8,10 +8,10 @@ import Header from '../components/Header.astro';
 import Icon from '../components/Icon.astro';
 import { SITE, PROBLEMS, tel, wa } from '../data/site';
 
-const { title, description = 'Vedic astrology, medical astrology and Vastu consultation with Dr. Om Shandilya (Apurva) in New Delhi, online and in person.' } = Astro.props;
-const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.guru}, Astrologer & Vastu Consultant in Delhi`;
+const { title, description = 'AGAMI: astrology consultations, academy, free tools, store and pooja services. Founded by Dr. Om Shandilya.' } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | Astrology consultations, learning, tools and store`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const nav = [['/', 'Home'], ['/about/', 'About'], ['/services/', 'Services'], ['/gemstones/', 'Gemstones'], ['/bracelets/', 'Bracelets'], ['/tools/', 'Free Tools'], [SITE.blog, 'Blog'], ['/contact/', 'Contact']];
+const nav = [['/', 'Home'], ['/services/', 'Consultations'], ['/academy/', 'Academy'], ['/medical-astrology/', 'Medical Astrology'], ['/store/', 'Store'], ['/pooja/', 'Pooja'], ['/tools/', 'Free Tools'], ['/about/', 'Founder'], ['/contact/', 'Contact']];
 const ld = {
   '@context': 'https://schema.org', '@type': 'ProfessionalService', name: SITE.name, url: SITE.url, telephone: SITE.phone, email: SITE.email,
   address: { '@type': 'PostalAddress', streetAddress: 'B-238, Priyadarshini Vihar, Laxmi Nagar', addressLocality: 'New Delhi', postalCode: '110092', addressCountry: 'IN' },
@@ -68,7 +68,7 @@ const ld = {
       <div class="wrap cols">
         <div>
           <h3>{SITE.name}</h3>
-          <p>{SITE.guru}<br />{SITE.tagline}</p>
+          <p>Founded by {SITE.guru}<br />{SITE.tagline}</p>
           <p>{SITE.address}</p>
         </div>
         <div>
@@ -84,6 +84,10 @@ const ld = {
           <a href="/kundli/">Free Kundli</a>
           <a href="/panchang/">Panchang</a>
           <a href="/sade-sati/">Sade Sati check</a>
+          <a href="/colour-therapy/">Colour Therapy</a>
+          <a href="/books/">Books</a>
+          <a href="/join/">Join as an astrologer</a>
+          <a href={SITE.blog}>Blog</a>
           <a href={SITE.ngo}>MIMFA Foundation</a>
         </div>
         <div>

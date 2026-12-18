@@ -13,15 +13,23 @@ import { latestArticles } from '../lib/blog';
 
 const articles = await latestArticles(3);
 const picks = ['citrine', 'tourmaline', 'rose', 'amethyst', 'pearl'].map((id) => BRACELETS.find((b) => b.id === id)!);
+const verticals = [
+  ['/services/', 'Consultations', 'Speak with the founder by phone, video or in person.', 'Open'],
+  ['/tools/', 'Free tools', 'Kundli, matching, panchang and more.', 'Open'],
+  ['/store/', 'Astrology Store', 'Gemstones, bracelets, pearls and books.', 'By enquiry'],
+  ['/academy/', 'Academy', 'Foundation course, specialisations and certification.', 'Opening soon'],
+  ['/medical-astrology/', 'Medical Astrology', 'A traditional subject, with Colour Therapy.', 'Explore'],
+  ['/pooja/', 'Online pooja', 'At the temple you choose.', 'By enquiry'],
+];
 const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow University'], ['Gold Medal', 'in health services'], ['Hindi & English', 'in person or online']];
 ---
 <Base>
   <section class="hero night">
     <div class="wrap">
       <div>
-        <p class="kicker">ॐ {SITE.tagline}</p>
-        <h1>Your stars, read by someone who has studied them for thirty years</h1>
-        <p class="lead">Dr. Om Shandilya (Apurva) reads your birth chart, explains what it shows in plain language and suggests what you can do next. In New Delhi and online.</p>
+        <p class="kicker">ॐ AGAMI · Founded by {SITE.founder}</p>
+        <h1>Consult, learn and explore astrology in one place</h1>
+        <p class="lead">Consultations, free tools, an astrology academy, a store and pooja services. Led by Dr. Om Shandilya (Apurva), with more than thirty years in practice.</p>
         <div class="row">
           <a class="btn btn-gold" href="/book/">Book a consultation</a>
           <a class="btn btn-ghost" href="/consult/">Try a virtual consultation</a>
@@ -41,6 +49,15 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
   </div>
 
   <section class="block">
+    <div class="wrap">
+      <div class="head center" data-rise><h2>One platform</h2><p>Some parts are open today. Others are on the way.</p></div>
+      <div class="grid grid-3">
+        {verticals.map(([href, title, text, state]) => <a class="card" href={href} data-rise><h3>{title}</h3><p>{text}</p><span class="more">{state}</span></a>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="block sand">
     <div class="wrap">
       <div class="head center" data-rise><h2>What is troubling you?</h2><p>Choose what is closest. Guruji reads the houses and periods behind it.</p></div>
       <ul class="concerns">
@@ -62,7 +79,7 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
   <section class="block sand">
     <div class="wrap two">
       <div>
-        <h2>About Guruji</h2>
+        <h2>Our founder</h2>
         <p>Born and brought up in Varanasi, Dr. Shandilya studied at Banaras Hindu University and Lucknow University, and has researched the role of planets in human health.</p>
         <p>He is the author of <i>The Medical Astrology Series</i> and runs the MIMFA Foundation for community and environment.</p>
         <p><a class="link" href="/about/">Read more about him</a></p>

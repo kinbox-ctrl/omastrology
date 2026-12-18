@@ -1,0 +1,21 @@
+---
+import Offer from '../components/Offer.astro';
+---
+<Offer title="Astrology-Based Colour Therapy" description="Online colour guidance from your Kundli, using traditional planetary and chakra colour associations. A complementary wellbeing practice."
+  heading="Colour Therapy" intro="Colour guidance drawn from your Kundli, joining traditional planetary colours with the colours of the seven chakras. Online only."
+  cta="Ask about Colour Therapy" message="Namaste, I am interested in AGAMI Colour Therapy."
+  cardsTitle="Three ways to begin"
+  cards={[['Basic colour analysis', 'A short explanation of your planetary and chakra colour associations, with colours for everyday use.'], ['Personal consultation', 'One to one, online, with the founder or a senior expert.'], ['Detailed report', 'A paid report on your colours, their traditional meaning and practical ways to use them.']]}
+  note="Colour Therapy is a traditional astrology-based complementary wellbeing practice. It is not a scientifically established medical treatment, diagnosis or cure, and does not replace qualified medical care. Buying any related product is optional.">
+  <section class="block sand"><div class="wrap">
+    <div class="head center"><h2>The seven chakra colours</h2></div>
+    <ul class="chakras">
+      {[['Muladhara', '#c62828'], ['Svadhishthana', '#ef6c00'], ['Manipura', '#f9a825'], ['Anahata', '#2e7d32'], ['Vishuddha', '#1e88e5'], ['Ajna', '#3949ab'], ['Sahasrara', '#7b1fa2']].map(([n, c]) => <li style={`--c:${c}`}>{n}</li>)}
+    </ul>
+  </div></section>
+</Offer>
+<style>
+  .chakras { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4rem; }
+  .chakras li { display: grid; justify-items: center; gap: .5rem; font-weight: 700; font-size: .85rem; min-width: 100px; }
+  .chakras li::before { content: ''; width: 70px; height: 70px; border-radius: 50%; background: var(--c); box-shadow: 0 0 26px var(--c); }
+</style>

@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import { SITE, tel, wa } from '../data/site';
 const map = `https://www.google.com/maps?q=${encodeURIComponent(SITE.address)}&output=embed`;
 ---
-<Base title="Contact" description={`Contact Om Astrology: ${SITE.phone}. ${SITE.address}.`}>
+<Base title="Contact" description={`Contact AGAMI: ${SITE.phone}. ${SITE.address}.`}>
   <section class="night page-hero">
     <div class="wrap">
       <span class="eyebrow">Contact</span><h1>Let’s <em>talk</em></h1><p>{SITE.address}</p>
@@ -23,7 +23,7 @@ const map = `https://www.google.com/maps?q=${encodeURIComponent(SITE.address)}&o
       <div>
         <h2>Visit the centre</h2>
         {SITE.hours.map(([d, h]) => <p><b>{d}:</b> {h}</p>)}
-        <iframe src={map} title="Map to Om Astrology" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <iframe src={map} title="Map to AGAMI" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </div>
   </section>

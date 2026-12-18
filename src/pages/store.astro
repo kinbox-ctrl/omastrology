@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { wa } from '../data/site';
+const groups = [
+  ['Gemstones and crystals', 'Navratna, substitute stones and pearls.', '/gemstones/'],
+  ['Bracelets and pearls', 'By intention or Moon sign.', '/bracelets/'],
+  ['Books', 'Including The Medical Astrology Series.', '/books/'],
+  ['Rudraksha and malas', 'Ask us what is available.'],
+  ['Idols and yantras', 'Ask us what is available.'],
+  ['Pooja and meditation accessories', 'Ask us what is available.'],
+];
+---
+<Base title="AGAMI Astrology Store" description="Gemstones, bracelets, pearls, books, rudraksha, yantras and pooja accessories, by enquiry.">
+  <section class="night page-hero"><div class="wrap"><h1>AGAMI Astrology Store</h1><p>Browse freely. You do not need a consultation to buy. Orders are by enquiry for now.</p></div></section>
+  <section class="block">
+    <div class="wrap grid grid-3">
+      {groups.map(([title, text, href]) => (
+        <a class="card" href={href ?? wa(`Namaste, please tell me about ${title} in the AGAMI store.`)} data-rise>
+          <h2>{title}</h2><p>{text}</p><span class="more">{href ? 'Browse' : 'Enquire'}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+<style>h2 { font-size: 1.3rem; }</style>

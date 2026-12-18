@@ -1,6 +1,7 @@
 /** All business details and page copy live here. Edit this file to change the site. */
 export const SITE = {
-  name: 'Om Astrology',
+  name: 'AGAMI',
+  founder: 'Dr. Om Shandilya',
   guru: 'Dr. Om Shandilya (Apurva)',
   tagline: 'Vedic, Medical Astrology & Vastu',
   url: 'https://www.omastrology1973.com',
