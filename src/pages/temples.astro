@@ -1,0 +1,155 @@
+---
+import Base from '../layouts/Base.astro';
+import { SHIVA, HANUMAN } from '../data/temples';
+import { wa } from '../data/site';
+const groups = [{ key: 'shiva', title: 'Jyotirlingas of Shiv ji', list: SHIVA }, { key: 'hanuman', title: 'Temples of Hanuman ji', list: HANUMAN }];
+const first = SHIVA[0];
+---
+<Base title="Virtual Temple Tour: Jyotirlingas and Hanuman Temples" description="Take a virtual tour of the twelve Jyotirlingas, including Mahakaleshwar, and well-known Hanuman temples.">
+  <section class="night page-hero"><div class="wrap"><h1>Temple tour</h1><p>Walk through the gates to the twelve Jyotirlingas and to well-known temples of Hanuman ji.</p></div></section>
+
+  <section class="block night tour">
+    <div class="wrap">
+      <div class="stage" data-scene={first.scene} data-kind="shiva" aria-hidden="true">
+        <svg class="land" viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice">
+          <path class="mountain" d="M0 450V330L150 140 250 270 400 80 540 260 650 160 800 320V450Z" />
+          <path class="mountain snow" d="M400 80 357 134 385 124 402 142 420 122 444 138ZM150 140 118 181 144 173 160 188 178 176ZM650 160 618 196 646 189 664 201 684 192Z" />
+          <path class="hill" d="M0 450V300Q120 180 260 290T520 270T800 250V450Z" />
+          <path class="river" d="M0 300H800V450H0ZM60 340h160M300 372h220M560 335h170M140 410h200M460 415h190" />
+          <circle class="sea" cx="400" cy="270" r="90" />
+          <path class="sea water" d="M0 280q50-18 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V450H0Z" />
+        </svg>
+        <div class="sanctum">
+          <svg class="of-shiva" viewBox="0 0 200 200"><circle cx="100" cy="92" r="86" class="halo" /><path d="M70 158V98a30 36 0 0 1 60 0v60Z" fill="#14161f" stroke="#cfd8ff" stroke-width="2" /><path d="M78 98h44M78 108h44M78 118h44" stroke="#f4efe2" stroke-width="4" /><circle cx="100" cy="108" r="5" fill="#d9481f" /><path d="M36 158h128q-6 22-38 26H74q-32-4-38-26ZM160 160l36 6-38 8Z" fill="#3a4266" stroke="#cfd8ff" stroke-width="2" /><path class="drop" d="M100 20c5 8 7 11 7 15a7 7 0 0 1-14 0c0-4 2-7 7-15Z" fill="#bfe3ff" /></svg>
+          <svg class="of-hanuman" viewBox="0 0 200 216"><circle cx="100" cy="92" r="86" class="halo" /><circle cx="100" cy="92" r="58" fill="#ffe9a8" /><text x="100" y="112" text-anchor="middle" font-size="56" fill="#b3261e">राम</text><g fill="#f7a21b" stroke="#a85a06" transform="translate(0 22)"><circle cx="72" cy="178" r="11" /><circle cx="93" cy="180" r="11" /><circle cx="114" cy="180" r="11" /><circle cx="135" cy="178" r="11" /><circle cx="83" cy="162" r="11" /><circle cx="104" cy="163" r="11" /><circle cx="125" cy="162" r="11" /><circle cx="104" cy="146" r="11" /></g></svg>
+        </div>
+        {[3, 2, 1].map((n) => <svg class={`gate g${n}`} viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice"><path fill-rule="evenodd" d="M-200-200H1000V650H-200ZM210 460V210C210 130 300 110 350 90Q390 74 400 45Q410 74 450 90C500 110 590 130 590 210V460Z" /><path class="rim" d="M210 450V210C210 130 300 110 350 90Q390 74 400 45Q410 74 450 90C500 110 590 130 590 210V450" /></svg>)}
+      </div>
+
+      <div class="info" aria-live="polite">
+        <small data-place>{first.place}</small>
+        <h2 data-name>{first.name}</h2>
+        <p data-about>{first.about}</p>
+        <div class="row">
+          <button class="btn btn-ghost" type="button" data-step="-1">← Previous</button>
+          <button class="btn btn-gold" type="button" data-step="1">Next temple →</button>
+          <button class="btn btn-ghost" type="button" data-map>See it on the map</button>
+          <a class="btn btn-ghost" data-live target="_blank" rel="noopener">Find live darshan</a>
+          <a class="btn btn-ghost" data-pooja target="_blank" rel="noopener" data-wa={wa('').split('?')[0]}>Ask about a pooja</a>
+        </div>
+        <div class="map" data-frame hidden></div>
+      </div>
+
+      {groups.map((g) => (
+        <div class="group">
+          <h3>{g.title}</h3>
+          <ul>{g.list.map((t) => <li><button type="button" data-kind={g.key} data-id={t.id}><b>{t.name}</b><span>{t.place}</span></button></li>)}</ul>
+        </div>
+      ))}
+      <p class="note">The gate scenes are illustrations, not pictures of the temples. Map views and live darshan videos are provided by Google and YouTube. Check timings with the temple before travelling.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { SHIVA, HANUMAN } from '../data/temples';
+
+  const all = [...SHIVA.map((t) => ({ ...t, kind: 'shiva' })), ...HANUMAN.map((t) => ({ ...t, kind: 'hanuman' }))];
+  const q = <T extends Element = HTMLElement>(s: string) => document.querySelector<T & HTMLElement>(s)!;
+  const stage = q('.stage'), frame = q('[data-frame]'), pooja = q<HTMLAnchorElement>('[data-pooja]');
+  let index = 0;
+
+  const show = (i: number) => {
+    index = (i + all.length) % all.length;
+    const t = all[index];
+    q('[data-name]').textContent = t.name;
+    q('[data-place]').textContent = t.place;
+    q('[data-about]').textContent = t.about;
+    const search = t.map;
+    q<HTMLAnchorElement>('[data-live]').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${t.name} ${t.place} live darshan`)}`;
+    pooja.href = `${pooja.dataset.wa}?text=${encodeURIComponent(`Namaste, I would like to ask about a pooja at ${t.name}, ${t.place}.`)}`;
+    frame.hidden = true;
+    frame.replaceChildren();
+    frame.dataset.search = search;
+    frame.dataset.pin = String(t.pin ?? true);
+    q('[data-map]').textContent = t.pin === false ? 'Open in Google Maps ↗' : 'See it on the map';
+    document.querySelectorAll<HTMLElement>('[data-id]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === t.id)));
+    // Restart the walk through the gates.
+    stage.classList.remove('walk');
+    stage.dataset.scene = t.scene;
+    stage.dataset.kind = t.kind;
+    void stage.offsetWidth;
+    stage.classList.add('walk');
+    history.replaceState(null, '', `#${t.id}`);
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-step]').forEach((b) => b.addEventListener('click', () => show(index + Number(b.dataset.step))));
+  document.querySelectorAll<HTMLElement>('[data-id]').forEach((b) => b.addEventListener('click', () => {
+    show(all.findIndex((t) => t.id === b.dataset.id));
+    stage.scrollIntoView({ block: 'start' });
+  }));
+  // The map loads only when asked for.
+  q('[data-map]').addEventListener('click', () => {
+    if (frame.dataset.pin === 'false') {
+      open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(frame.dataset.search!)}`, '_blank', 'noopener');
+      return;
+    }
+    const map = Object.assign(document.createElement('iframe'), { title: `Map of ${frame.dataset.search}`, src: `https://www.google.com/maps?q=${encodeURIComponent(frame.dataset.search!)}&t=k&output=embed`, referrerPolicy: 'no-referrer-when-downgrade' });
+    frame.replaceChildren(map);
+    frame.hidden = false;
+  });
+  show(Math.max(0, all.findIndex((t) => `#${t.id}` === location.hash)));
+</script>
+
+<style>
+  .tour { padding-top: 1rem !important; }
+  .stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 3px solid var(--gold); border-radius: 22px; scroll-margin-top: 100px; background: linear-gradient(#1c2a5e, #e08a3a); }
+  .stage > svg, .sanctum { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stage[data-scene='mountain'] { background: linear-gradient(#10193f, #5a74b8); }
+  .stage[data-scene='river'] { background: linear-gradient(#2a1a4a, #e0772f 70%); }
+  .stage[data-scene='sea'] { background: linear-gradient(#3b4f8a, #ffb45a 65%); }
+  .land > * { display: none; }
+  [data-scene='mountain'] .mountain { display: inline; fill: #46588f; }
+  [data-scene='mountain'] .snow { fill: #eef3ff; }
+  [data-scene='hill'] .hill { display: inline; fill: #3d4a2c; }
+  [data-scene='river'] .river { display: inline; fill: #274a78; stroke: #ffd9a0; stroke-width: 3; }
+  [data-scene='sea'] .sea { display: inline; fill: #ffe0a0; }
+  [data-scene='sea'] .water { fill: #1c4a6e; }
+  .sanctum { display: grid; place-items: end center; padding-bottom: 3%; }
+  .sanctum svg { height: 72%; width: auto; display: none; }
+  [data-kind='shiva'] .of-shiva, [data-kind='hanuman'] .of-hanuman { display: block; }
+  .halo { fill: #fff0c2; opacity: .2; }
+  text { font-family: var(--display); }
+  .gate { fill: var(--c); transform-origin: 50% 62%; pointer-events: none; }
+  .gate .rim { fill: none; stroke: #f0ab3c; stroke-width: 7; }
+  .g1 { --c: #3d0b17; } .g2 { --c: #6b1a2a; } .g3 { --c: #8c2a22; }
+  /* At rest the three gates have been passed; .walk plays the approach. */
+  .g1, .g2 { opacity: 0; }
+  .g3 { scale: 1.25; }
+  .walk .g1 { animation: pass 2.6s ease-in both; }
+  .walk .g2 { animation: pass2 3.6s ease-in both; }
+  .walk .g3 { animation: near 4.4s cubic-bezier(.4, 0, .2, 1) both; }
+  .walk .sanctum { animation: arrive 4.4s cubic-bezier(.3, 0, .2, 1) both; }
+  .drop { animation: drip 2.2s ease-in infinite; }
+  @keyframes pass { from { scale: 1; opacity: 1; } 80% { opacity: 1; } to { scale: 3.4; opacity: 0; } }
+  @keyframes pass2 { from { scale: .72; opacity: 1; } 85% { opacity: 1; } to { scale: 3.4; opacity: 0; } }
+  @keyframes near { from { scale: .5; } to { scale: 1.25; } }
+  @keyframes arrive { from { scale: .45; } to { scale: 1; } }
+  @keyframes drip { 0% { translate: 0 0; opacity: 0; } 20% { opacity: 1; } 100% { translate: 0 55px; opacity: 0; } }
+  .info { text-align: center; padding-block: 1.8rem 2.5rem; }
+  .info small { color: var(--marigold); font-weight: 700; }
+  .info p { max-width: 560px; margin: .5rem auto 1.3rem; color: #e3cbbf; }
+  .info .row { justify-content: center; }
+  .map { margin-top: 1.5rem; }
+  .map :global(iframe) { width: 100%; height: 420px; border: 0; border-radius: var(--radius); }
+  .group { margin-top: 2rem; }
+  .group h3 { margin-bottom: .9rem; }
+  .group ul { list-style: none; display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .group button { display: grid; width: 100%; height: 100%; align-content: start; padding: .8rem 1rem; text-align: left; font: inherit; color: inherit; background: rgb(255 230 200 / .07); border: 1px solid rgb(255 230 200 / .25); border-radius: var(--radius); cursor: pointer; }
+  .group button span { font-size: .8rem; color: #e3cbbf; }
+  .group button:hover { border-color: var(--marigold); }
+  .group button[aria-pressed='true'] { background: var(--marigold); color: var(--deep); }
+  .group button[aria-pressed='true'] span { color: var(--deep); }
+  .note { margin-top: 2rem; font-size: .83rem; color: #c9aca0; }
+  @media (max-width: 700px) { .stage { aspect-ratio: 4 / 5; } .sanctum svg { height: 48%; } .sanctum { place-items: center; } }
+</style>
