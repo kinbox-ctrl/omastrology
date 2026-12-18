@@ -12,7 +12,7 @@ const { p } = Astro.props as { p: Problem };
 <Base title={`${p.title}: Astrology Guidance`} description={p.intro}>
   <section class="night page-hero">
     <div class="wrap">
-      <span class="eyebrow">{p.hi}</span>
+      <p class="who"><span><Icon name={p.icon} size={26} /></span><b lang="hi">{p.hi}</b></p>
       <h1><span style={`view-transition-name: c-${p.slug}; display: inline-block`}>{p.title}</span> guidance</h1>
       <p>{p.intro}</p>
       <div class="row">
@@ -23,8 +23,8 @@ const { p } = Astro.props as { p: Problem };
   </section>
   <section class="block">
     <div class="wrap two">
-      <div class="card"><h2>What Guruji looks at</h2><ul>{p.looks.map((x) => <li>{x}</li>)}</ul></div>
-      <div class="card"><h2>People come to us for</h2><ul>{p.helps.map((x) => <li>{x}</li>)}</ul></div>
+      <div class="card"><h2>What Guruji looks at</h2><ul class="dia">{p.looks.map((x) => <li>{x}</li>)}</ul></div>
+      <div class="card"><h2>People come to us for</h2><ul class="dia">{p.helps.map((x) => <li>{x}</li>)}</ul></div>
     </div>
   </section>
   <section class="block sand" id="enquire">
@@ -44,7 +44,8 @@ const { p } = Astro.props as { p: Problem };
   .two { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
   .narrow { max-width: 760px; }
   h2 { font-size: 1.6rem; }
-  ul { padding-left: 1.1rem; }
-  li { margin-block: .5rem; }
+  .card ul { color: var(--ink); }
+  .who { display: flex; align-items: center; gap: .8rem; margin: 0 0 1rem; color: var(--marigold); font-size: 1.2rem; }
+  .who span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--marigold); }
   .others { margin-top: 1.2rem; }
 </style>

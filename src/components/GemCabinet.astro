@@ -1,54 +1,59 @@
 ---
-/** Gemstone guide, set out as a plain reference table. */
+/** The gemstone guide: one card for each stone. */
 import Gem from './Gem.astro';
 import { GEMS, UPRATNA } from '../data/gems';
 import { wa } from '../data/site';
 
-const { page = false } = Astro.props;
-const groups = page ? [['Navratna', GEMS], ['Substitute stones (Upratna) and Rudraksha', UPRATNA]] as const : [['Navratna', GEMS]] as const;
-const Title = page ? 'h1' : 'h2';
+const groups = [['Navratna', 'The nine principal stones, one for each graha.', GEMS], ['Upratna and Rudraksha', 'Traditional substitute stones, and the sacred seed.', UPRATNA]] as const;
 ---
-<section class="block gems">
+<section class="night page-hero">
   <div class="wrap">
-    <div class="head">
-      <Title>Gemstones, pearls and rudraksha</Title>
-      <p>A stone should be chosen from your full birth chart, not from your sign alone. Use this guide, then ask before you buy.</p>
-    </div>
-
-    {groups.map(([title, stones]) => (
-      <table data-rise>
-        <caption>{title}</caption>
-        <thead><tr><th>Stone</th><th>Graha</th><th class="extra">Day</th><th class="extra">Metal</th><th class="extra">Finger</th><th><span class="sr">Enquire</span></th></tr></thead>
-        <tbody>
-          {stones.map((s) => (
-            <tr>
-              <th scope="row"><span class="stone"><Gem color={s.color} cut={s.cut} id={s.id} /><span>{s.name}<small>{s.hindi}</small></span></span></th>
-              <td>{s.graha}</td>
-              <td class="extra">{s.day}</td>
-              <td class="extra">{s.metal}</td>
-              <td class="extra">{s.finger}</td>
-              <td class="end"><a href={wa(`Namaste Guruji, does ${s.name} (${s.hindi}) suit my chart?`)}>Enquire</a></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    ))}
-    <p class="note">Traditional associations, not a guarantee of results.{!page && <> <a href="/gemstones/">See substitute stones and rudraksha</a></>}</p>
+    <h1>Gemstones, pearls and rudraksha</h1>
+    <p>A stone should be chosen from your full birth chart, not from your sign alone. Use this guide, then ask before you buy.</p>
   </div>
 </section>
 
+{groups.map(([title, note, stones], g) => (
+  <section class:list={['block', { sand: g }]}>
+    <div class="wrap">
+      <div class="head center"><h2>{title}</h2><p>{note}</p></div>
+      <div class="grid grid-3">
+        {stones.map((s) => (
+          <article data-rise>
+            <div class="stage"><Gem color={s.color} cut={s.cut} id={s.id} /></div>
+            <div class="body">
+              <h3>{s.name} <span lang="hi">{s.hindi}</span></h3>
+              <p>{s.line}</p>
+              <dl>
+                <div><dt>Graha</dt><dd>{s.graha}</dd></div>
+                <div><dt>Day</dt><dd>{s.day}</dd></div>
+                <div><dt>Metal</dt><dd>{s.metal}</dd></div>
+                <div><dt>Finger</dt><dd>{s.finger}</dd></div>
+              </dl>
+              <a class="btn btn-ghost" href={wa(`Namaste Guruji, does ${s.name} (${s.hindi}) suit my chart?`)}>Ask if it suits you</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+))}
+<p class="note wrap">Traditional associations, not a guarantee of results.</p>
+
 <style>
-  table { width: 100%; border-collapse: collapse; margin-bottom: 2.5rem; font-size: .92rem; }
-  caption { text-align: left; font: 500 1.2rem var(--display); padding-bottom: .8rem; }
-  th, td { text-align: left; padding: .85rem .8rem .85rem 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
-  thead th { font-size: .78rem; font-weight: 600; color: var(--muted); border-bottom-color: var(--ink); }
-  .stone { display: flex; align-items: center; gap: .9rem; font: 500 1.08rem/1.3 var(--display); }
-  .stone :global(svg) { width: 38px; height: 38px; flex: none; }
-  .stone small { display: block; font-size: .85rem; color: var(--muted); }
-  .end { text-align: right; padding-right: 0; }
-  .end a { color: var(--sindoor); font-weight: 700; }
-  .note { font-size: .85rem; color: var(--muted); }
-  table + .note { margin-top: -1.2rem; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  @media (max-width: 720px) { .extra { display: none; } }
+  article { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; transition: box-shadow .3s, border-color .3s; }
+  article:hover { box-shadow: var(--shadow); border-color: var(--gold); }
+  .stage { display: grid; place-items: center; height: 190px; background: radial-gradient(circle at 50% 45%, #7a2233, var(--deep) 70%); }
+  .stage :global(svg) { width: 112px; height: 112px; filter: drop-shadow(0 14px 12px rgb(0 0 0 / .45)); transition: scale .5s cubic-bezier(.3, 1.5, .5, 1), rotate .5s; }
+  article:hover .stage :global(svg) { scale: 1.12; rotate: -7deg; }
+  .body { display: flex; flex-direction: column; flex: 1; padding: 1.4rem; }
+  h3 { font-size: 1.4rem; }
+  h3 span { font-size: 1rem; color: var(--saffron); }
+  .body p { font-size: .92rem; color: var(--muted); margin-top: .3rem; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; margin-block: 1rem 1.2rem; border-top: 1px solid var(--line); }
+  dl div { padding: .5rem 0; border-bottom: 1px solid var(--line); }
+  dt { font-size: .72rem; color: var(--muted); }
+  dd { font-size: .88rem; font-weight: 700; }
+  .btn { margin-top: auto; }
+  .note { font-size: .85rem; color: var(--muted); padding-block: 1.5rem; }
 </style>

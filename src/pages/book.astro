@@ -7,6 +7,13 @@ import { FAQS } from '../data/site';
   <section class="night page-hero">
     <div class="wrap"><span class="eyebrow">Hindi &amp; English</span><h1>First 2 minutes <em>free</em></h1><p>After that, ₹30 per minute (regular ₹51). Phone, WhatsApp video or a visit to the centre.</p></div>
   </section>
+  <section class="steps">
+    <ol class="wrap">
+      <li><b>Send your details</b><span>The form opens WhatsApp with them filled in.</span></li>
+      <li><b>Fix a time</b><span>Phone, WhatsApp video or a visit to the centre.</span></li>
+      <li><b>Talk to Guruji</b><span>Keep your date, time and place of birth ready.</span></li>
+    </ol>
+  </section>
   <section class="block">
     <div class="wrap two">
       <div class="card"><h2>Your details</h2><EnquiryForm /></div>
@@ -15,6 +22,11 @@ import { FAQS } from '../data/site';
   </section>
 </Base>
 <style>
+  .steps { background: var(--sand); padding-block: 1.8rem; }
+  ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; list-style: none; counter-reset: s; }
+  li { counter-increment: s; display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; align-items: center; line-height: 1.4; }
+  li::before { content: counter(s); grid-row: span 2; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--sindoor); color: #fff; font: 600 1.1rem var(--display); }
+  li span { font-size: .86rem; color: var(--muted); }
   .two { display: grid; gap: 2.5rem; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
   h2 { font-size: 1.6rem; margin-bottom: .6rem; }
 </style>

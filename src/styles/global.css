@@ -66,7 +66,19 @@ details.faq p { color: var(--muted); padding-top: .6rem; }
 .night .btn-ghost { border-color: rgb(255 230 200 / .4); color: #fff6e8; }
 .night .btn-ghost:hover { border-color: var(--marigold); }
 .night :focus-visible { outline-color: var(--marigold); }
-.page-hero { padding-block: clamp(2.5rem, 5vw, 4rem); }
+.page-hero { position: relative; overflow: hidden; padding-block: clamp(2.8rem, 6vw, 4.8rem); }
+.page-hero > .wrap { position: relative; z-index: 1; }
+.page-hero::after { content: ''; position: absolute; width: 520px; height: 520px; right: max(-160px, calc(50% - 700px)); top: 50%; margin-top: -260px; background: url('/wheel.svg') center / contain no-repeat; opacity: .28; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .page-hero::after { animation: turn 160s linear infinite; } }
+@keyframes turn { to { rotate: 1turn; } }
+@media (max-width: 860px) { .page-hero::after { opacity: .13; } }
+
+/* A small gold diamond marks section headings and list items */
+.head h2::after { content: ''; display: block; width: 9px; height: 9px; margin-top: .9rem; rotate: 45deg; background: var(--saffron); box-shadow: 14px -14px 0 -2px var(--gold), -14px 14px 0 -2px var(--gold); margin-left: 6px; }
+.head.center h2::after { margin-inline: auto; }
+ul.dia { list-style: none; padding: 0; }
+ul.dia li { position: relative; padding-left: 1.5rem; margin-block: .6rem; }
+ul.dia li::before { content: ''; position: absolute; left: .2rem; top: .6em; width: 7px; height: 7px; rotate: 45deg; background: var(--saffron); }
 .page-hero p { max-width: 620px; margin-top: .8rem; color: #e3cbbf; }
 .page-hero .row { margin-top: 1.4rem; }
 

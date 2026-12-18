@@ -10,8 +10,8 @@ import { SERVICES, wa } from '../data/site';
   <section class="block">
     <div class="wrap grid grid-3">
       {SERVICES.map((s) => (
-        <article class="card" id={s.id}>
-          <span class="medal"><Icon name={s.icon} /></span>
+        <article class="card" id={s.id} data-rise>
+          <span class="ico"><Icon name={s.icon} size={28} /></span>
           <h2>{s.title}</h2>
           <p>{s.text}</p>
           <div class="row foot">
@@ -27,6 +27,9 @@ import { SERVICES, wa } from '../data/site';
   article { scroll-margin-top: 100px; }
   article:target { border-color: var(--saffron); box-shadow: var(--shadow); }
   h2 { font-size: 1.35rem; }
+  article { text-align: center; align-items: center; border-radius: 90px 90px var(--radius) var(--radius); padding-top: 2.2rem; }
+  article:hover { box-shadow: var(--shadow); }
+  .ico { display: grid; place-items: center; width: 66px; height: 66px; margin-bottom: .6rem; border-radius: 50%; background: var(--deep); color: var(--marigold); box-shadow: 0 0 0 5px var(--sand); }
   .foot { margin-top: auto; padding-top: .8rem; }
   .foot .btn { padding: .6rem 1.2rem; }
 </style>
