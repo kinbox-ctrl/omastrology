@@ -1,0 +1,53 @@
+---
+/** A drawn temple hall in CSS 3D. --cam is how far the visitor has walked into it. */
+import { Image } from 'astro:assets';
+import guruji from '../assets/guruji.jpg';
+import { SITE } from '../data/site';
+
+const arches = Array.from({ length: 7 }, (_, i) => -200 - i * 500);
+const lamps = Array.from({ length: 12 }, (_, i) => -100 - i * 290);
+---
+<div class="scene" aria-hidden="true">
+  <div class="world">
+    <div class="floor"></div>
+    <div class="ceiling"></div>
+    <div class="end" style="--z:-3700px">
+      <Image src={guruji} alt="" widths={[480, 720]} sizes="420px" loading="eager" />
+      <span>{SITE.guru}</span>
+    </div>
+    {arches.map((z) => <div class="arch" data-z={z} style={`--z:${z}px`}><i></i></div>)}
+    {lamps.map((z) => [-1, 1].map((side) => <div class="lamp" data-z={z} style={`--z:${z}px; --x:${side * 330}px`}><i></i></div>))}
+    <div class="doors" style="--z:0px"><span class="left">ॐ</span><span class="right">ॐ</span></div>
+  </div>
+</div>
+
+<style>
+  .scene { position: sticky; top: 86px; height: calc(100svh - 86px); margin-bottom: calc(86px - 100svh); overflow: hidden; perspective: 800px; perspective-origin: 50% 46%; background: #16030a; }
+  .world { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(var(--cam, 0px)) rotateY(var(--yaw, 0deg)) rotateX(var(--pitch, 0deg)); }
+  .floor, .ceiling, .end, .arch, .lamp, .doors { position: absolute; left: 50%; top: 50%; }
+  .floor, .ceiling { width: 1100px; height: 4600px; margin: -2300px 0 0 -550px; }
+  .floor { transform: translate3d(0, 330px, -1900px) rotateX(90deg); background: linear-gradient(90deg, transparent 39%, #8c1d2c 39%, #8c1d2c 61%, transparent 61%), repeating-conic-gradient(#4a1420 0 25%, #38101a 0 50%) 0 0 / 220px 220px; border-inline: 6px solid #b98a3e; }
+  .ceiling { transform: translate3d(0, -360px, -1900px) rotateX(90deg); background: repeating-linear-gradient(0deg, #2a0812 0 230px, #7a5426 230px 250px); }
+  .arch { width: 900px; height: 700px; margin: -370px 0 0 -450px; transform: translateZ(var(--z)); transition: opacity .5s; }
+  .arch i { position: absolute; inset: 0; border: 38px solid #5c1724; border-bottom: 0; border-radius: 450px 450px 0 0; box-shadow: 0 0 0 4px #d39a45, inset 0 0 0 4px #d39a45, inset 0 0 50px rgb(240 171 60 / .28); }
+  .lamp { width: 44px; height: 60px; margin: 250px 0 0 -22px; transform: translate3d(var(--x), 0, var(--z)); transition: opacity .5s; }
+  .lamp::after { content: ''; position: absolute; bottom: 0; left: 0; width: 44px; height: 20px; border-radius: 0 0 40px 40px; background: linear-gradient(#e0a54a, #7a4a18); }
+  .lamp i { position: absolute; bottom: 19px; left: 14px; width: 16px; height: 30px; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: radial-gradient(circle at 50% 70%, #fff6c8, #ffb12e 55%, #e2561a); box-shadow: 0 0 34px 14px rgb(255 168 48 / .5); transform-origin: bottom; }
+  .end { width: 460px; margin: -330px 0 0 -230px; transform: translateZ(var(--z)); text-align: center; }
+  .end :global(img) { width: 100%; height: 560px; object-fit: cover; border-radius: 230px 230px 12px 12px; border: 10px solid #d39a45; box-shadow: 0 0 120px 40px rgb(240 171 60 / .4); }
+  .end span { display: block; margin-top: 14px; font: 500 30px var(--display); color: #ffe9c4; }
+  .doors { width: 800px; height: 690px; margin: -360px 0 0 -400px; transform: translateZ(var(--z)); transform-style: preserve-3d; }
+  .doors span { position: absolute; top: 0; width: 50%; height: 100%; display: grid; place-items: center; font: 90px var(--display); color: #e8b45c; background: repeating-linear-gradient(90deg, #4a1a10 0 58px, #3b130b 58px 64px); border: 10px solid #a9762f; backface-visibility: hidden; }
+  .doors .left { left: 0; transform-origin: left; border-radius: 400px 0 0 0; }
+  .doors .right { right: 0; transform-origin: right; border-radius: 0 400px 0 0; }
+  :global(.walk.open) .doors .left { transform: rotateY(105deg); }
+  :global(.walk.open) .doors .right { transform: rotateY(-105deg); }
+  @media (max-width: 700px) { .scene { perspective: 520px; } .world { scale: .62; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .world { transition: transform 1.8s cubic-bezier(.6, 0, .25, 1); }
+    .doors span { transition: transform 1.4s cubic-bezier(.6, 0, .3, 1); }
+    .lamp i { animation: flicker 1.3s ease-in-out infinite alternate; }
+    .lamp:nth-of-type(odd) i { animation-delay: -.6s; }
+    @keyframes flicker { to { scale: .88 1.12; rotate: 3deg; } }
+  }
+</style>

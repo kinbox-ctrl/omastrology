@@ -17,6 +17,7 @@ const { p } = Astro.props as { p: Problem };
       <p>{p.intro}</p>
       <div class="row">
         <a class="btn btn-gold" href="#enquire">Book a consultation</a>
+        <a class="btn btn-ghost" href={`/consult/?topic=${p.slug}`}>See it in your chart</a>
         <a class="btn btn-ghost" href={wa(`Namaste Guruji, I need help with: ${p.title}.`)}><Icon name="whatsapp" size={18} /> WhatsApp privately</a>
       </div>
     </div>

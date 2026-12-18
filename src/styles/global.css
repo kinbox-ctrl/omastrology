@@ -34,7 +34,7 @@ section.block { padding-block: clamp(3.5rem, 7vw, 5.5rem); }
 .btn-primary:hover { background: #6e1220; }
 .btn-gold { background: var(--marigold); color: var(--deep); }
 .btn-gold:hover { background: #ffc061; }
-.btn-ghost { border-color: #bdb6ab; color: var(--ink); }
+.btn-ghost { background: transparent; border-color: #bdb6ab; color: var(--ink); }
 .btn-ghost:hover { border-color: var(--ink); }
 .btn-wa { background: #1d6b41; color: #fff; }
 .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
@@ -65,6 +65,7 @@ details.faq p { color: var(--muted); padding-top: .6rem; }
 .night .btn-primary:hover { background: #ffc061; }
 .night .btn-ghost { border-color: rgb(255 230 200 / .4); color: #fff6e8; }
 .night .btn-ghost:hover { border-color: var(--marigold); }
+.night .head p { color: #e3cbbf; }
 .night :focus-visible { outline-color: var(--marigold); }
 .page-hero { position: relative; overflow: hidden; padding-block: clamp(2.8rem, 6vw, 4.8rem); }
 .page-hero > .wrap { position: relative; z-index: 1; }

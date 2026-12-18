@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import Beads from '../components/Beads.astro';
+import { BRACELETS, INTENTS, PEARLS, RASHI_BRACELET } from '../data/bracelets';
+import { RASHI_INFO, wa } from '../data/site';
+import { RASHIS } from '../lib/jyotish';
+
+const ask = (what: string) => wa(`Namaste Guruji, I am interested in ${what}. Is it available, and does it suit me?`);
+---
+<Base title="Crystal Bracelets & Pearls" description="Crystal and rudraksha bracelets chosen by intention or Moon sign, and pearls for the Moon. Ask Om Astrology before you buy.">
+  <section class="night page-hero">
+    <div class="wrap">
+      <h1>Bracelets and pearls</h1>
+      <p>Choose by what you want more of, or by your Moon sign. Guruji will tell you if it suits your chart before you buy.</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="head center"><h2>Choose your intention</h2></div>
+      <div class="filters" role="group" aria-label="Filter bracelets by intention">
+        {['All', ...INTENTS].map((x) => <button type="button" data-intent={x} aria-pressed={x === 'All' ? 'true' : 'false'}>{x}</button>)}
+      </div>
+      <div class="grid">
+        {BRACELETS.map((b) => (
+          <article id={b.id} data-for={b.intent}>
+            <div class="stage"><Beads color={b.color} id={b.id} seed={b.id === 'rudraksha'} /></div>
+            <div class="body">
+              <small>{b.intent}</small>
+              <h3>{b.name} <span lang="hi">{b.hi}</span></h3>
+              <p>{b.line}</p>
+              <a class="btn btn-ghost" href={ask(`a ${b.name} bracelet`)}>Ask on WhatsApp</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="block sand">
+    <div class="wrap">
+      <div class="head center"><h2>By your Moon sign</h2><p>Matched to the graha that rules your rashi. Don’t know it? <a href="/kundli/">Make your free Kundli</a>.</p></div>
+      <ul class="rashi">
+        {RASHIS.map((name, i) => {
+          const b = BRACELETS.find((x) => x.id === RASHI_BRACELET[i])!;
+          return (<li><a href={`#${b.id}`}><i>{RASHI_INFO[i].symbol + '\uFE0E'}</i><b>{name}</b><span style={`--c:${b.color}`}>{b.name}</span></a></li>);
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section class="night block" id="pearls">
+    <div class="wrap">
+      <div class="head center"><h2>Pearls</h2><p>Moti belongs to Chandra, the Moon. It is traditionally set in silver and first worn on a Monday, as a ring, bracelet or mala.</p></div>
+      <div class="pearls">
+        {PEARLS.map((p, i) => (
+          <article>
+            <Beads color={p.color} id={`p${i}`} />
+            <h3>{p.name}</h3>
+            <p>{p.line}</p>
+            <a class="btn btn-gold" href={ask(`a ${p.name}`)}>Ask about it</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <p class="wrap note">These are traditional beliefs, not a promise of results, and no substitute for medical or financial advice. Pictures are illustrations; ask to see the actual piece.</p>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-intent]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-for]');
+  const show = (intent: string) => {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.intent === intent)));
+    cards.forEach((c) => (c.hidden = intent !== 'All' && c.dataset.for !== intent));
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.intent!)));
+  // A rashi link must reveal its bracelet even when a filter is hiding it.
+  document.querySelectorAll('.rashi a').forEach((a) => a.addEventListener('click', () => show('All')));
+</script>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-bottom: 2rem; }
+  .filters button { font: 700 .88rem var(--body); padding: .6rem 1.2rem; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .filters button[aria-pressed='true'] { background: var(--sindoor); border-color: var(--sindoor); color: #fff; }
+  .grid article { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; scroll-margin-top: 110px; }
+  .grid article[hidden] { display: none; }
+  .grid article:target { border-color: var(--saffron); box-shadow: var(--shadow); }
+  .stage { padding: 1.2rem 1.6rem; background: radial-gradient(circle, #fff 20%, var(--sand)); }
+  .stage :global(svg) { transition: rotate .5s, scale .5s; }
+  .grid article:hover .stage :global(svg) { rotate: -5deg; scale: 1.06; }
+  .body { display: flex; flex-direction: column; flex: 1; gap: .3rem; padding: 1.2rem; }
+  small { color: var(--saffron); font-weight: 800; }
+  h3 { font-size: 1.25rem; }
+  h3 span { font-size: .9rem; color: var(--muted); }
+  .body p { font-size: .9rem; color: var(--muted); margin-bottom: .8rem; }
+  .body .btn { margin-top: auto; }
+  .rashi { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .8rem; list-style: none; }
+  .rashi a { display: grid; justify-items: center; padding: 1.1rem .5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; }
+  .rashi a:hover { border-color: var(--saffron); }
+  .rashi i { font-style: normal; font-size: 1.8rem; color: var(--sindoor); }
+  .rashi span { font-size: .8rem; color: var(--muted); }
+  .rashi span::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: .35rem; border-radius: 50%; background: var(--c); }
+  .pearls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 2rem; text-align: center; }
+  .pearls article { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+  .pearls p { color: #e3cbbf; font-size: .92rem; margin-bottom: .6rem; }
+  .pearls .btn { margin-top: auto; }
+  .note { font-size: .82rem; color: var(--muted); padding-block: 1.5rem; }
+</style>

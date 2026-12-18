@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import Beads from '../components/Beads.astro';
+import { BRACELETS } from '../data/bracelets';
 import Navratna from '../components/Navratna.astro';
 import SkyRing from '../components/SkyRing.astro';
 import RashiExplorer from '../components/RashiExplorer.astro';
@@ -15,6 +17,7 @@ const quick = [
   ['#rashifal', 'moon', 'Today’s rashifal', 'By your Moon sign'],
   ['/gemstones/', 'gem', 'Gemstones', 'Find your graha’s stone'],
 ];
+const picks = ['citrine', 'tourmaline', 'rose', 'amethyst', 'pearl'].map((id) => BRACELETS.find((b) => b.id === id)!);
 const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow University'], ['Gold Medal', 'in health services'], ['Hindi & English', 'in person or online']];
 ---
 <Base>
@@ -26,7 +29,7 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
         <p class="lead">Dr. Om Shandilya (Apurva) reads your birth chart, explains what it shows in plain language and suggests what you can do next. In New Delhi and online.</p>
         <div class="row">
           <a class="btn btn-gold" href="/book/">Book a consultation</a>
-          <a class="btn btn-ghost" href={tel()}>Call {SITE.phone}</a>
+          <a class="btn btn-ghost" href="/consult/">Try a virtual consultation</a>
         </div>
         <p class="offer">The first 2 minutes are free. <a href={wa()}>Or write on WhatsApp.</a></p>
       </div>
@@ -55,6 +58,16 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
     </div>
   </section>
 
+  <section class="block night invite">
+    <div class="wrap" data-rise>
+      <div>
+        <h2>Sit for a virtual consultation</h2>
+        <p>Choose your concern, enter your birth details and watch your own chart open on the houses that matter. Free, private, two minutes.</p>
+      </div>
+      <a class="btn btn-gold" href="/consult/">Begin now</a>
+    </div>
+  </section>
+
   <section class="block sand">
     <div class="wrap two">
       <div>
@@ -77,6 +90,16 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
   </section>
 
   <Navratna />
+
+  <section class="block">
+    <div class="wrap">
+      <div class="head center" data-rise><h2>Bracelets and pearls</h2><p>Chosen by what you want more of, and checked against your chart.</p></div>
+      <ul class="picks">
+        {picks.map((b) => <li data-rise><a href={`/bracelets/#${b.id}`}><Beads color={b.color} id={b.id} /><small>{b.intent}</small><b>{b.name}</b></a></li>)}
+      </ul>
+      <div class="more"><a class="btn btn-primary" href="/bracelets/">See all bracelets and pearls</a></div>
+    </div>
+  </section>
 
   <section class="block sand">
     <div class="wrap">
@@ -123,6 +146,15 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
   .quick a:hover span { color: #fff; }
   .quick a:hover span::before { rotate: 225deg; background: var(--sindoor); }
   .quick small { color: var(--muted); }
+  .picks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; list-style: none; }
+  .picks a { display: grid; justify-items: center; height: 100%; padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; text-align: center; transition: translate .3s, border-color .3s, box-shadow .3s; }
+  .picks a:hover { translate: 0 -5px; border-color: var(--gold); box-shadow: var(--shadow); }
+  .picks small { color: var(--saffron); font-weight: 800; }
+  .picks b { font: 500 1.05rem var(--display); }
+  .more { display: flex; justify-content: center; margin-top: 2rem; }
+  @media (max-width: 860px) { .picks { grid-template-columns: repeat(2, 1fr); } .picks li:last-child { grid-column: 1 / -1; width: calc(50% - .5rem); justify-self: center; } }
+  .invite .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .invite p { max-width: 560px; margin-top: .5rem; color: #e3cbbf; }
   .facts { margin-top: clamp(2.5rem, 5vw, 4rem); border-block: 1px solid var(--line); }
   .facts ul { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; gap: 1rem; padding-block: 1.8rem; text-align: center; }
   .facts b { display: block; font: 500 1.6rem var(--display); color: var(--sindoor); }

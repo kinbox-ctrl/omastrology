@@ -11,7 +11,7 @@ import { SITE, PROBLEMS, tel, wa } from '../data/site';
 const { title, description = 'Vedic astrology, medical astrology and Vastu consultation with Dr. Om Shandilya (Apurva) in New Delhi, online and in person.' } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.guru}, Astrologer & Vastu Consultant in Delhi`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const nav = [['/', 'Home'], ['/about/', 'About'], ['/services/', 'Services'], ['/gemstones/', 'Gemstones'], ['/kundli/', 'Free Kundli'], [SITE.blog, 'Blog'], ['/contact/', 'Contact']];
+const nav = [['/', 'Home'], ['/about/', 'About'], ['/services/', 'Services'], ['/gemstones/', 'Gemstones'], ['/bracelets/', 'Bracelets'], ['/kundli/', 'Free Kundli'], [SITE.blog, 'Blog'], ['/contact/', 'Contact']];
 const ld = {
   '@context': 'https://schema.org', '@type': 'ProfessionalService', name: SITE.name, url: SITE.url, telephone: SITE.phone, email: SITE.email,
   address: { '@type': 'PostalAddress', streetAddress: 'B-238, Priyadarshini Vihar, Laxmi Nagar', addressLocality: 'New Delhi', postalCode: '110092', addressCountry: 'IN' },
