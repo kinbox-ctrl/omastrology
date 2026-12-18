@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import { CITIES } from '../data/cities';
+import { SITE } from '../data/site';
+---
+<Base title="Free Sade Sati Check" description="Check whether Saturn’s Sade Sati or Dhaiya is running for your Moon sign, with coming dates.">
+  <section class="night page-hero">
+    <div class="wrap"><h1>Sade Sati check</h1><p>See where Saturn stands from your Moon, and when the next periods fall.</p></div>
+  </section>
+  <section class="block">
+    <div class="wrap narrow">
+      <form id="sade" class="card form" data-wa={SITE.whatsapp}>
+        <label class="field">Date of birth<input name="date" type="date" min="1900-01-01" required /></label>
+        <label class="field">Time of birth<input name="time" type="time" /></label>
+        <label class="field full">Nearest city of birth<select name="city">{CITIES.map(([n, la, lo, tz]) => <option value={`${la},${lo},${tz ?? 'Asia/Kolkata'}`}>{n}</option>)}</select></label>
+        <button class="btn btn-primary full" type="submit">Check Saturn</button>
+      </form>
+      <div id="saturn" aria-live="polite"></div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { RASHIS, positions, zonedToUtc } from '../lib/jyotish';
+  import { saturnPhase, saturnSign, saturnStays } from '../lib/muhurat';
+
+  const form = document.getElementById('sade') as HTMLFormElement;
+  const out = document.getElementById('saturn')!;
+  const el = (tag: string, text = '', cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+  const day = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  (form.elements.namedItem('date') as HTMLInputElement).max = new Date().toLocaleDateString('en-CA');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const get = (k: string) => String(data.get(k) ?? '');
+    const zone = get('city').split(',')[2];
+    const date = get('date'), time = get('time');
+    const moonAt = (t: string) => Math.floor(positions(zonedToUtc(date, t, zone)).find((p) => p.key === 'Mo')!.lon / 30);
+    const moon = moonAt(time || '12:00');
+    const now = new Date();
+    const status = saturnPhase(saturnSign(now), moon);
+
+    const card = el('div', '', `card status${status ? ' active' : ''}`);
+    card.append(
+      el('small', `Moon sign ${RASHIS[moon]} · Saturn now in ${RASHIS[saturnSign(now)]}`),
+      el('h2', status ?? 'No Sade Sati or Dhaiya now'),
+      el('p', status ? 'This is a period for patience and steady work. Its effect depends on your whole chart, and it is not by itself a reason for worry.' : 'Saturn is not in the 12th, 1st, 2nd, 4th or 8th from your Moon.'),
+    );
+    const parts: Node[] = [card];
+    if (!time && moonAt('00:00') !== moonAt('23:59')) parts.push(el('p', 'The Moon changed sign on your birth date, so add your birth time for a reliable answer.', 'muted'));
+
+    const stays = saturnStays(now, new Date(now.getTime() + 30 * 365.25 * 86_400_000))
+      .map((s) => ({ ...s, phase: saturnPhase(s.sign, moon) }))
+      .filter((s) => s.phase).slice(0, 9);
+    const list = el('ol', '', 'line');
+    list.append(...stays.map((s, i) => {
+      const li = el('li');
+      li.append(el('b', s.phase!), el('span', `${i === 0 && s.start.getTime() === now.getTime() ? 'Now' : day(s.start)} to ${day(s.end)}`), el('small', `Saturn in ${RASHIS[s.sign]}`));
+      return li;
+    }));
+    parts.push(el('h3', 'Coming periods'), list, el('p', 'Saturn moves back and forth near a sign’s edge, so a phase can appear more than once.', 'muted small'));
+
+    const link = el('a', 'Ask Guruji what this means for you', 'btn btn-primary') as HTMLAnchorElement;
+    link.href = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(`Namaste Guruji, my Moon sign is ${RASHIS[moon]} and your website shows: ${status ?? 'no Sade Sati now'}. I would like guidance.`)}`;
+    parts.push(link);
+    out.replaceChildren(...parts);
+    out.scrollIntoView({ block: 'start' });
+  });
+</script>
+
+<style>
+  .narrow { max-width: 760px; }
+  #saturn { display: grid; gap: 1rem; justify-items: start; margin-top: 2rem; scroll-margin-top: 100px; }
+  #saturn :global(.status) { width: 100%; border-left: 6px solid #2e8b57; }
+  #saturn :global(.status.active) { border-left-color: var(--saffron); }
+  #saturn :global(.line) { list-style: none; width: 100%; border-left: 2px solid var(--gold); margin-left: .4rem; }
+  #saturn :global(.line li) { position: relative; display: grid; padding: .6rem 0 .9rem 1.4rem; }
+  #saturn :global(.line li::before) { content: ''; position: absolute; left: -7px; top: 1.1rem; width: 12px; height: 12px; rotate: 45deg; background: var(--saffron); }
+  #saturn :global(.line small) { color: var(--muted); }
+</style>

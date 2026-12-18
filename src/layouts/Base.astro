@@ -11,7 +11,7 @@ import { SITE, PROBLEMS, tel, wa } from '../data/site';
 const { title, description = 'Vedic astrology, medical astrology and Vastu consultation with Dr. Om Shandilya (Apurva) in New Delhi, online and in person.' } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.guru}, Astrologer & Vastu Consultant in Delhi`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const nav = [['/', 'Home'], ['/about/', 'About'], ['/services/', 'Services'], ['/gemstones/', 'Gemstones'], ['/bracelets/', 'Bracelets'], ['/kundli/', 'Free Kundli'], [SITE.blog, 'Blog'], ['/contact/', 'Contact']];
+const nav = [['/', 'Home'], ['/about/', 'About'], ['/services/', 'Services'], ['/gemstones/', 'Gemstones'], ['/bracelets/', 'Bracelets'], ['/tools/', 'Free Tools'], [SITE.blog, 'Blog'], ['/contact/', 'Contact']];
 const ld = {
   '@context': 'https://schema.org', '@type': 'ProfessionalService', name: SITE.name, url: SITE.url, telephone: SITE.phone, email: SITE.email,
   address: { '@type': 'PostalAddress', streetAddress: 'B-238, Priyadarshini Vihar, Laxmi Nagar', addressLocality: 'New Delhi', postalCode: '110092', addressCountry: 'IN' },
@@ -81,6 +81,9 @@ const ld = {
           <a href="/consult/">Virtual consultation</a>
           <a href="/match/">Kundli matching</a>
           <a href="/numerology/">Numerology</a>
+          <a href="/kundli/">Free Kundli</a>
+          <a href="/panchang/">Panchang</a>
+          <a href="/sade-sati/">Sade Sati check</a>
           <a href={SITE.ngo}>MIMFA Foundation</a>
         </div>
         <div>

@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import Panchang from '../components/Panchang.astro';
+---
+<Base title="Today’s Panchang, Choghadiya and Vrat Dates" description="Today’s panchang for Delhi, day and night choghadiya, the moon’s phase and coming Ekadashi, Purnima and Amavasya dates.">
+  <section class="night page-hero">
+    <div class="wrap today">
+      <svg viewBox="-60 -60 120 120" role="img" aria-label="The Moon’s phase today"><circle r="52" class="dark" /><path class="light" /></svg>
+      <div><h1>Today’s panchang</h1><p data-phase>Calculated for Delhi.</p></div>
+    </div>
+  </section>
+  <section class="block"><div class="wrap"><Panchang /></div></section>
+  <section class="block sand">
+    <div class="wrap">
+      <div class="head center"><h2>Choghadiya</h2><p>Each day and night is split in eight. Begin good work in Amrit, Shubh or Labh.</p></div>
+      <div class="chog"><div><h3>Day</h3><ol data-day></ol></div><div><h3>Night</h3><ol data-night></ol></div></div>
+    </div>
+  </section>
+  <section class="block">
+    <div class="wrap">
+      <div class="head center"><h2>Coming vrat days</h2><p>The tithi at sunrise in Delhi. Some vrats are observed a day apart, so confirm before fasting.</p></div>
+      <ul class="dates" data-dates></ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { choghadiya, elongation, upcomingTithis } from '../lib/muhurat';
+
+  const now = new Date();
+  const time = (d: Date) => d.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
+  const el = (tag: string, text = '', cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+
+  const { day, night } = choghadiya(now);
+  for (const [sel, list] of [['[data-day]', day], ['[data-night]', night]] as const) {
+    document.querySelector(sel)!.replaceChildren(...list.map((c) => {
+      const on = c.start <= now && now < c.end;
+      const li = el('li', '', `${c.quality}${on ? ' on' : ''}`);
+      li.append(el('b', c.name), el('span', `${time(c.start)} – ${time(c.end)}`), el('em', on ? 'Now' : { good: 'Good', fair: 'Fair', avoid: 'Avoid' }[c.quality]));
+      return li;
+    }));
+  }
+
+  document.querySelector('[data-dates]')!.replaceChildren(...upcomingTithis(now).map((x) => {
+    const li = el('li');
+    li.append(el('b', x.date.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' })), el('span', x.name), el('small', x.date.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long' })));
+    return li;
+  }));
+
+  // The lit part of the Moon: a half disc closed by an ellipse whose width follows the Sun–Moon angle.
+  const e = elongation(now);
+  const rx = Math.abs(52 * Math.cos((e * Math.PI) / 180));
+  const waxing = e < 180;
+  const gibbous = e > 90 && e < 270;
+  document.querySelector('.light')!.setAttribute('d', `M0 -52 A52 52 0 0 ${waxing ? 1 : 0} 0 52 A${rx} 52 0 0 ${gibbous === waxing ? 1 : 0} 0 -52Z`);
+  document.querySelector('[data-phase]')!.textContent = `The Moon is ${waxing ? 'waxing (Shukla Paksha)' : 'waning (Krishna Paksha)'}, ${Math.round(((1 - Math.cos((e * Math.PI) / 180)) / 2) * 100)}% lit. Times are for Delhi.`;
+</script>
+
+<style>
+  .today { display: flex; flex-wrap: wrap; align-items: center; gap: 2rem; }
+  .today svg { width: 130px; filter: drop-shadow(0 0 22px rgb(255 232 180 / .35)); }
+  .dark { fill: #2a0a12; stroke: var(--gold); }
+  .light { fill: #ffe9bd; }
+  .chog { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+  h3 { margin-bottom: .6rem; }
+  ol { list-style: none; display: grid; gap: .4rem; }
+  ol :global(li) { display: grid; grid-template-columns: 5rem 1fr auto; gap: .6rem; align-items: center; padding: .7rem 1rem; background: var(--surface); border: 1px solid var(--line); border-left: 5px solid #b9aea2; border-radius: var(--radius); font-size: .9rem; }
+  ol :global(li.good) { border-left-color: #2e8b57; }
+  ol :global(li.fair) { border-left-color: var(--marigold); }
+  ol :global(li.avoid) { border-left-color: #b3261e; }
+  ol :global(li.on) { background: var(--deep); color: #fff6e8; }
+  ol :global(em) { font-size: .75rem; font-weight: 800; }
+  .dates { list-style: none; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .dates :global(li) { display: grid; justify-items: center; padding: 1.2rem .6rem; background: var(--surface); border: 1px solid var(--line); border-radius: 90px 90px var(--radius) var(--radius); text-align: center; }
+  .dates :global(b) { font: 500 1.5rem var(--display); color: var(--sindoor); }
+  .dates :global(span) { font-weight: 700; font-size: .9rem; }
+  .dates :global(small) { color: var(--muted); }
+</style>

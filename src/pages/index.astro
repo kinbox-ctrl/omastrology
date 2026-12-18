@@ -2,21 +2,16 @@
 import Base from '../layouts/Base.astro';
 import Beads from '../components/Beads.astro';
 import { BRACELETS } from '../data/bracelets';
+import ToolGrid from '../components/ToolGrid.astro';
 import Navratna from '../components/Navratna.astro';
 import SkyRing from '../components/SkyRing.astro';
 import RashiExplorer from '../components/RashiExplorer.astro';
 import Panchang from '../components/Panchang.astro';
 import Icon from '../components/Icon.astro';
-import { PROBLEMS, SERVICES, FAQS, SITE, tel, wa } from '../data/site';
+import { PROBLEMS, SERVICES, FAQS, SITE, wa } from '../data/site';
 import { latestArticles } from '../lib/blog';
 
 const articles = await latestArticles(3);
-const quick = [
-  ['/consult/', 'compass', 'Virtual consultation', 'Walk in and see your chart'],
-  ['/kundli/', 'chart-diamond', 'Free Kundli', 'Birth chart in seconds'],
-  ['/match/', 'rings', 'Kundli matching', '36 gunas and Manglik'],
-  ['/numerology/', 'number', 'Numerology', 'Your Mulank and Bhagyank'],
-];
 const picks = ['citrine', 'tourmaline', 'rose', 'amethyst', 'pearl'].map((id) => BRACELETS.find((b) => b.id === id)!);
 const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow University'], ['Gold Medal', 'in health services'], ['Hindi & English', 'in person or online']];
 ---
@@ -37,13 +32,9 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
     </div>
   </section>
 
-  <nav class="quick" aria-label="Quick actions">
-    <div class="wrap">
-      {quick.map(([href, icon, title, note]) => (
-        <a href={href} data-rise><span><Icon name={icon} /></span><b>{title}</b><small>{note}</small></a>
-      ))}
-    </div>
-  </nav>
+  <section class="tools-band" aria-label="Free tools">
+    <div class="wrap"><ToolGrid /></div>
+  </section>
 
   <div class="facts">
     <ul class="wrap">{facts.map(([a, b]) => <li><b>{a}</b><span>{b}</span></li>)}</ul>
@@ -137,15 +128,7 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
   .lead { margin-top: 1.2rem; max-width: 520px; color: #e3cbbf; font-size: 1.08rem; }
   .hero .row { margin-top: 1.8rem; }
   .offer { margin-top: 1rem; font-size: .9rem; color: #e3cbbf; }
-  .quick { position: relative; z-index: 2; margin-top: -2.6rem; }
-  .quick .wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
-  .quick a { display: grid; grid-template-columns: auto 1fr; column-gap: .9rem; align-items: center; text-decoration: none; line-height: 1.35; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.1rem; transition: translate .3s, border-color .3s; }
-  .quick a:hover { translate: 0 -5px; border-color: var(--saffron); }
-  .quick span { grid-row: span 2; width: 50px; height: 50px; display: grid; place-items: center; color: var(--sindoor); position: relative; isolation: isolate; }
-  .quick span::before { content: ''; position: absolute; inset: 7px; background: var(--sand); border: 1px solid var(--gold); rotate: 45deg; z-index: -1; transition: rotate .5s cubic-bezier(.3, 1.4, .5, 1), background .3s; }
-  .quick a:hover span { color: #fff; }
-  .quick a:hover span::before { rotate: 225deg; background: var(--sindoor); }
-  .quick small { color: var(--muted); }
+  .tools-band { position: relative; z-index: 2; margin-top: -3rem; }
   .picks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; list-style: none; }
   .picks a { display: grid; justify-items: center; height: 100%; padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; text-align: center; transition: translate .3s, border-color .3s, box-shadow .3s; }
   .picks a:hover { translate: 0 -5px; border-color: var(--gold); box-shadow: var(--shadow); }
@@ -177,9 +160,7 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
   .services a:hover { border-color: var(--saffron); translate: 4px 0; }
   @media (max-width: 860px) {
     .hero .wrap, .two { grid-template-columns: minmax(0, 1fr); }
-    .facts ul, .concerns, .quick .wrap { grid-template-columns: repeat(2, 1fr); }
-    .quick a { grid-template-columns: 1fr; justify-items: center; text-align: center; font-size: .9rem; padding: .9rem .5rem; }
-    .quick span { grid-row: auto; }
+    .facts ul, .concerns { grid-template-columns: repeat(2, 1fr); }
     .concerns { gap: .8rem; }
     .services { grid-template-columns: 1fr; }
   }

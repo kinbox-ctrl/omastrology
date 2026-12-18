@@ -1,0 +1,30 @@
+---
+/** The free tools, each with its own line drawing. */
+const tools = [
+  { href: '/consult/', title: 'Virtual consultation', text: 'Walk in and see your chart', art: '<path d="M22 84V44a28 28 0 0 1 56 0v40M34 84V46a16 16 0 0 1 32 0v38M14 84h72"/><path d="M50 56c5 6 5 11 0 12-5-1-5-6 0-12ZM40 72h20c-2 6-18 6-20 0Z"/>' },
+  { href: '/kundli/', title: 'Free Kundli', text: 'Birth chart in seconds', art: '<path d="M16 16h68v68H16ZM16 16l68 68M84 16L16 84M50 16l34 34-34 34-34-34Z"/>' },
+  { href: '/match/', title: 'Kundli matching', text: '36 gunas and Manglik', art: '<circle cx="38" cy="54" r="24"/><circle cx="62" cy="54" r="24"/><path d="M56 16h12l6 8-12 10-12-10Z"/>' },
+  { href: '/panchang/', title: 'Panchang & Choghadiya', text: 'Good hours and vrat days', art: '<circle cx="50" cy="50" r="22"/><path d="M50 28a22 22 0 0 1 0 44 13 22 0 0 0 0-44Z" fill="currentColor"/><path d="M50 10v10M50 80v10M10 50h10M80 50h10M22 22l7 7M71 71l7 7M78 22l-7 7M29 71l-7 7"/>' },
+  { href: '/sade-sati/', title: 'Sade Sati check', text: 'Where Saturn stands for you', art: '<circle cx="50" cy="50" r="21"/><ellipse cx="50" cy="50" rx="42" ry="11" transform="rotate(-20 50 50)"/>' },
+  { href: '/numerology/', title: 'Numerology', text: 'Your Mulank and Bhagyank', art: '<circle cx="50" cy="50" r="36"/><path d="M42 28l-8 44M66 28l-8 44M28 42h46M26 58h46"/>' },
+];
+---
+<ul class="tools">
+  {tools.map((t) => (
+    <li data-rise><a href={t.href}>
+      <span class="art"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" set:html={t.art} /></span>
+      <b>{t.title}</b><small>{t.text}</small>
+    </a></li>
+  ))}
+</ul>
+<style>
+  .tools { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+  a { display: grid; justify-items: center; height: 100%; padding: .7rem .7rem 1.3rem; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); text-align: center; text-decoration: none; transition: translate .35s, border-color .35s; }
+  a:hover { translate: 0 -7px; border-color: var(--marigold); }
+  .art { display: grid; place-items: center; width: 100%; height: 150px; margin-bottom: .9rem; border-radius: 12px; color: var(--marigold); background: radial-gradient(circle at 50% 45%, #7a2233, var(--deep) 75%); }
+  svg { width: 104px; height: 104px; transition: scale .5s cubic-bezier(.3, 1.5, .5, 1), rotate .5s; }
+  a:hover svg { scale: 1.14; rotate: -6deg; }
+  b { font: 500 1.25rem var(--display); }
+  small { color: var(--muted); }
+  @media (max-width: 860px) { .tools { grid-template-columns: repeat(2, 1fr); gap: .8rem; } .art { height: 110px; } svg { width: 76px; height: 76px; } b { font-size: 1rem; } }
+</style>
