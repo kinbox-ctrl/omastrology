@@ -1,0 +1,27 @@
+---
+/** A slow band of the twelve signs; each opens today's rashifal. */
+import { RASHIS } from '../lib/jyotish';
+const hindi = ['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुंभ', 'मीन'];
+---
+<nav class="zodiac" aria-label="Today’s rashifal by sign">
+  <div class="track">
+    {[0, 1].map((copy) => (
+      <ul aria-hidden={copy ? 'true' : undefined}>
+        {RASHIS.map((name, i) => <li><a href="#rashifal" tabindex={copy ? -1 : undefined}><i>{String.fromCodePoint(0x2648 + i) + '\uFE0E'}</i><b lang="hi">{hindi[i]}</b><span>{name}</span></a></li>)}
+      </ul>
+    ))}
+  </div>
+</nav>
+<style>
+  .zodiac { overflow: hidden; background: var(--deep); border-block: 1px solid rgb(240 171 60 / .35); color: #fff6e8; }
+  .track { display: flex; width: max-content; animation: slide 60s linear infinite; }
+  .zodiac:hover .track, .zodiac:focus-within .track { animation-play-state: paused; }
+  ul { display: flex; list-style: none; }
+  a { display: flex; align-items: center; gap: .55rem; padding: 1rem 1.6rem; text-decoration: none; white-space: nowrap; }
+  i { font-style: normal; font-size: 1.6rem; color: var(--marigold); }
+  b { font-weight: 500; }
+  span { font-size: .8rem; color: #e3cbbf; }
+  a:hover { background: rgb(240 171 60 / .14); }
+  @keyframes slide { to { translate: -50% 0; } }
+  @media (prefers-reduced-motion: reduce) { .zodiac { overflow-x: auto; } ul[aria-hidden] { display: none; } }
+</style>

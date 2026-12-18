@@ -30,10 +30,10 @@ section.block { padding-block: clamp(3.5rem, 7vw, 5.5rem); }
 .small { font-size: .85rem; }
 
 .btn { border-radius: 99px !important; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .8rem 1.4rem; border-radius: var(--radius); border: 1px solid transparent; font: 700 .9rem var(--body); text-decoration: none; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
-.btn-primary { background: var(--sindoor); color: #fff; }
-.btn-primary:hover { background: #6e1220; }
-.btn-gold { background: var(--marigold); color: var(--deep); }
-.btn-gold:hover { background: #ffc061; }
+.btn-primary { background-color: var(--sindoor); color: #fff; }
+.btn-primary:hover { background-color: #6e1220; }
+.btn-gold { background-color: var(--marigold); color: var(--deep); }
+.btn-gold:hover { background-color: #ffc061; }
 .btn-ghost { background: transparent; border-color: #bdb6ab; color: var(--ink); }
 .btn-ghost:hover { border-color: var(--ink); }
 .btn-wa { background: #1d6b41; color: #fff; }
@@ -59,10 +59,14 @@ details.faq summary::after { content: '+'; color: var(--muted); font-size: 1.3re
 details.faq[open] summary::after { content: '−'; }
 details.faq p { color: var(--muted); padding-top: .6rem; }
 
+/* A light sweeps across the main buttons on hover */
+.btn-primary, .btn-gold { background-image: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .35) 50%, transparent 65%); background-size: 260% 100%; background-position: 110% 0; transition: background-position .6s, background-color .2s; }
+.btn-primary:hover, .btn-gold:hover { background-position: -10% 0; }
+
 /* Maroon bands: page introductions, the hero and the gem square */
 .night { color: #fff6e8; background: radial-gradient(90% 120% at 80% 0%, #6b1a2a 0%, var(--deep) 60%); }
-.night .btn-primary { background: var(--marigold); color: var(--deep); }
-.night .btn-primary:hover { background: #ffc061; }
+.night .btn-primary { background-color: var(--marigold); color: var(--deep); }
+.night .btn-primary:hover { background-color: #ffc061; }
 .night .btn-ghost { border-color: rgb(255 230 200 / .4); color: #fff6e8; }
 .night .btn-ghost:hover { border-color: var(--marigold); }
 .night .head p { color: #e3cbbf; }
@@ -86,3 +90,5 @@ ul.dia li::before { content: ''; position: absolute; left: .2rem; top: .6em; wid
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+footer .flogo { --word: #fff6e8; --mark: 58px; margin-bottom: .8rem; }

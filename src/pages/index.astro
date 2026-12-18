@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Beads from '../components/Beads.astro';
 import { BRACELETS } from '../data/bracelets';
+import Zodiac from '../components/Zodiac.astro';
 import ToolGrid from '../components/ToolGrid.astro';
 import Navratna from '../components/Navratna.astro';
 import SkyRing from '../components/SkyRing.astro';
@@ -14,21 +15,22 @@ import { latestArticles } from '../lib/blog';
 const articles = await latestArticles(3);
 const picks = ['citrine', 'tourmaline', 'rose', 'amethyst', 'pearl'].map((id) => BRACELETS.find((b) => b.id === id)!);
 const verticals = [
-  ['/services/', 'Consultations', 'Speak with the founder by phone, video or in person.', 'Open'],
-  ['/tools/', 'Free tools', 'Kundli, matching, panchang and more.', 'Open'],
-  ['/store/', 'Astrology Store', 'Gemstones, bracelets, pearls and books.', 'By enquiry'],
-  ['/academy/', 'Academy', 'Foundation course, specialisations and certification.', 'Opening soon'],
-  ['/medical-astrology/', 'Medical Astrology', 'A traditional subject, with Colour Therapy.', 'Explore'],
-  ['/pooja/', 'Online pooja', 'At the temple you choose.', 'By enquiry'],
+  ['/services/', 'Consultations', 'Speak with the founder by phone, video or in person.', 'Open', '<path d="M14 20h52v34H40L26 68V54H14Z"/><path d="M52 62h16l12 10V38H74"/><path d="M30 37h.1M40 37h.1M50 37h.1" stroke-width="5"/>'],
+  ['/tools/', 'Free tools', 'Kundli, matching, panchang and more.', 'Open', '<path d="M20 20h60v60H20ZM20 20l60 60M80 20 20 80M50 20l30 30-30 30-30-30Z"/>'],
+  ['/store/', 'Astrology Store', 'Gemstones, bracelets, pearls and books.', 'By enquiry', '<path d="M32 24h36l16 20-34 36-34-36ZM16 44h68M38 44l12 36 12-36-12-20Z"/>'],
+  ['/academy/', 'Academy', 'Foundation course, specialisations and certification.', 'Opening soon', '<path d="M50 30C40 22 26 22 14 26v48c12-4 26-4 36 4 10-8 24-8 36-4V26c-12-4-26-4-36 4ZM50 30v48"/>'],
+  ['/medical-astrology/', 'Medical Astrology', 'A traditional subject, with Colour Therapy.', 'Explore', '<path d="M50 82C30 68 16 56 16 40a17 17 0 0 1 34-6 17 17 0 0 1 34 6c0 16-14 28-34 42Z"/><path d="M22 52h16l6-12 10 24 6-12h18"/>'],
+  ['/pooja/', 'Online pooja', 'At the temple you choose.', 'By enquiry', '<path d="M50 14c10 12 10 22 0 26-10-4-10-14 0-26ZM18 52h64c-4 18-18 26-32 26S22 70 18 52ZM32 86h36"/>'],
 ];
 const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow University'], ['Gold Medal', 'in health services'], ['Hindi & English', 'in person or online']];
 ---
 <Base>
   <section class="hero night">
+    <div class="stars" aria-hidden="true"></div>
     <div class="wrap">
       <div>
         <p class="kicker">ॐ AGAMI · Founded by {SITE.founder}</p>
-        <h1>Consult, learn and explore astrology in one place</h1>
+        <h1>Consult, learn and explore astrology <span class="gleam">in one place</span></h1>
         <p class="lead">Consultations, free tools, an astrology academy, a store and pooja services. Led by Dr. Om Shandilya (Apurva), with more than thirty years in practice.</p>
         <div class="row">
           <a class="btn btn-gold" href="/book/">Book a consultation</a>
@@ -44,6 +46,8 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
     <div class="wrap"><ToolGrid /></div>
   </section>
 
+  <Zodiac />
+
   <div class="facts">
     <ul class="wrap">{facts.map(([a, b]) => <li><b>{a}</b><span>{b}</span></li>)}</ul>
   </div>
@@ -52,7 +56,12 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
     <div class="wrap">
       <div class="head center" data-rise><h2>One platform</h2><p>Some parts are open today. Others are on the way.</p></div>
       <div class="grid grid-3">
-        {verticals.map(([href, title, text, state]) => <a class="card" href={href} data-rise><h3>{title}</h3><p>{text}</p><span class="more">{state}</span></a>)}
+        {verticals.map(([href, title, text, state, art]) => (
+          <a class="vert" href={href} data-rise>
+            <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" set:html={art} />
+            <span><em class={state === 'Open' ? 'live' : ''}>{state}</em><h3>{title}</h3><p>{text}</p></span>
+          </a>
+        ))}
       </div>
     </div>
   </section>
@@ -139,6 +148,19 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
 </Base>
 
 <style>
+  .hero { position: relative; overflow: hidden; }
+  .hero .wrap { position: relative; }
+  .stars { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(1.5px 1.5px at 20px 30px, #ffe2a6, transparent), radial-gradient(1px 1px at 130px 90px, #fff, transparent), radial-gradient(1px 1px at 70px 170px, #ffe2a6, transparent); background-size: 190px 210px; opacity: .5; animation: twinkle 5s ease-in-out infinite alternate; }
+  @keyframes twinkle { to { opacity: .18; } }
+  .gleam { display: block; background: linear-gradient(100deg, #f0ab3c 20%, #fff0cc 45%, #f0ab3c 70%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: gleam 7s ease-in-out infinite alternate; }
+  @keyframes gleam { from { background-position: 100% 0; } to { background-position: 0 0; } }
+  .vert { position: relative; display: flex; gap: 1.2rem; align-items: center; padding: 1.3rem; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; text-decoration: none; transition: translate .35s, box-shadow .35s, border-color .35s; }
+  .vert:hover { translate: 0 -6px; border-color: var(--marigold); box-shadow: var(--shadow); }
+  .vert svg { flex: none; width: 92px; height: 112px; padding: 20px 12px; border-radius: 50px 50px 12px 12px; color: var(--marigold); background: radial-gradient(circle at 50% 40%, #7a2233, var(--deep) 75%); transition: color .35s; }
+  .vert:hover svg { color: #ffe2a6; }
+  .vert em { display: inline-block; padding: .05rem .65rem; margin-bottom: .5rem; border-radius: 99px; background: var(--sand); color: var(--sindoor); font-size: .72rem; font-weight: 800; }
+  .vert em.live { background: #e0f1e6; color: #1d6b41; }
+  .vert p { margin-top: .3rem; font-size: .88rem; color: var(--muted); line-height: 1.55; }
   .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; padding-block: clamp(2.5rem, 4vw, 3.5rem) clamp(4rem, 7vw, 6rem); width: min(1200px, 100% - 2.5rem); }
   .kicker { color: var(--marigold); font-weight: 700; font-size: .95rem; margin-bottom: 1rem; }
   .hero h1 { font-size: clamp(2.3rem, 4.2vw, 3.6rem); }

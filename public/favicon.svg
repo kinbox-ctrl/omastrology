@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#140f2b" stroke="#e6a93f" stroke-width="2"/><text x="32" y="43" font-size="34" text-anchor="middle" fill="#f0cf7e" font-family="serif">ॐ</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#3d0b17"/>
+<circle cx="32" cy="32" r="29" fill="none" stroke="#f0ab3c" stroke-width="1.4"/>
+<path d="M32.00 5.80L32.00 3.00M45.10 9.31L46.50 6.89M54.69 18.90L57.11 17.50M58.20 32.00L61.00 32.00M54.69 45.10L57.11 46.50M45.10 54.69L46.50 57.11M32.00 58.20L32.00 61.00M18.90 54.69L17.50 57.11M9.31 45.10L6.89 46.50M5.80 32.00L3.00 32.00M9.31 18.90L6.89 17.50M18.90 9.31L17.50 6.89" stroke="#f0ab3c" stroke-width="1.4"/>
+<path d="M17 46 32 12 47 46" fill="none" stroke="#f0ab3c" stroke-width="4.2" stroke-linejoin="miter" stroke-linecap="round"/>
+<path d="M32 27c1.2 6 3 7.800 9 9-6 1.200-7.800 3-9 9-1.200-6-3-7.800-9-9 6-1.200 7.800-3 9-9Z" fill="#ffe2a6"/>
+<path d="M22 50q10 6 20 0" fill="none" stroke="#d9661f" stroke-width="2.6" stroke-linecap="round"/></svg>

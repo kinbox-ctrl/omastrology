@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 import { SITE, PROBLEMS, tel } from '../data/site';
 
 const path = Astro.url.pathname;
@@ -8,7 +9,7 @@ const nav = [['/', 'Home'], ['/services/', 'Consultations'], ['/academy/', 'Acad
 <header class="top">
   <div class="wrap bar">
     <a class="brand" href="/" aria-label="AGAMI, home">
-      <b>AGAMI</b><small>Astrology</small>
+      <Logo />
     </a>
     <nav id="menu" aria-label="Main">
       {nav.map(([href, label]) => <a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
@@ -37,9 +38,7 @@ const nav = [['/', 'Home'], ['/services/', 'Consultations'], ['/academy/', 'Acad
 <style is:global>
   header.top { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--line); }
   header .bar { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 86px; width: min(1240px, 100% - 2rem); }
-  .brand { display: grid; text-decoration: none; line-height: 1; justify-items: center; }
-  .brand b { font: 600 1.9rem var(--display); letter-spacing: .14em; margin-right: -.14em; color: var(--sindoor); }
-  .brand small { font-size: .68rem; font-weight: 700; color: var(--gold); margin-top: .25rem; }
+  .brand { text-decoration: none; }
   #menu { display: flex; gap: 1.1rem; font-size: .9rem; font-weight: 600; }
   #menu > a { text-decoration: none; white-space: nowrap; padding-block: .4rem; border-bottom: 1px solid transparent; }
   #menu > a:hover, #menu > a[aria-current] { color: var(--sindoor); border-color: var(--sindoor); }
@@ -52,7 +51,6 @@ const nav = [['/', 'Home'], ['/services/', 'Consultations'], ['/academy/', 'Acad
   @media (max-width: 1100px) {
     #burger { display: block; }
     header .bar { min-height: 72px; }
-    .brand b { font-size: 1.5rem; }
     #menu { display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100dvh - 73px); overflow-y: auto; flex-direction: column; gap: 0; padding: .5rem 1.5rem 2rem; background: var(--surface); border-bottom: 1px solid var(--line); }
     #menu > a { padding-block: .8rem; border-bottom-color: var(--line); }
     #menu .concerns { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1rem; padding-top: 1rem; font-weight: 500; font-size: .85rem; color: var(--muted); }
