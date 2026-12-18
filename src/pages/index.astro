@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Beads from '../components/Beads.astro';
 import { BRACELETS } from '../data/bracelets';
+import Darshan from '../components/Darshan.astro';
 import Zodiac from '../components/Zodiac.astro';
 import ToolGrid from '../components/ToolGrid.astro';
 import Navratna from '../components/Navratna.astro';
@@ -47,6 +48,8 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
   </section>
 
   <Zodiac />
+
+  <Darshan />
 
   <div class="facts">
     <ul class="wrap">{facts.map(([a, b]) => <li><b>{a}</b><span>{b}</span></li>)}</ul>
