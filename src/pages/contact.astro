@@ -19,9 +19,9 @@ const map = `https://www.google.com/maps?q=${encodeURIComponent(SITE.address)}&o
   </section>
   <section class="block">
     <div class="wrap two">
-      <div class="card"><h2>Send a message</h2><EnquiryForm /></div>
+      <div class="card"><h2 data-hi="संदेश भेजें">Send a message</h2><EnquiryForm /></div>
       <div>
-        <h2>Visit the centre</h2>
+        <h2 data-hi="केंद्र पर पधारें">Visit the centre</h2>
         {SITE.hours.map(([d, h]) => <p><b>{d}:</b> {h}</p>)}
         <iframe src={map} title="Map to AGAMI" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>

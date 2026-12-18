@@ -57,7 +57,7 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
 
   <section class="block">
     <div class="wrap">
-      <div class="head center" data-rise><h2>One platform</h2><p>Some parts are open today. Others are on the way.</p></div>
+      <div class="head center" data-rise><h2 data-hi="एक ही स्थान">One platform</h2><p>Some parts are open today. Others are on the way.</p></div>
       <div class="grid grid-3">
         {verticals.map(([href, title, text, state, art]) => (
           <a class="vert" href={href} data-rise>
@@ -71,7 +71,7 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
 
   <section class="block sand">
     <div class="wrap">
-      <div class="head center" data-rise><h2>What is troubling you?</h2><p>Choose what is closest. Guruji reads the houses and periods behind it.</p></div>
+      <div class="head center" data-rise><h2 data-hi="आपकी समस्या">What is troubling you?</h2><p>Choose what is closest. Guruji reads the houses and periods behind it.</p></div>
       <ul class="concerns">
         {PROBLEMS.map((p) => <li data-rise><a href={`/problems/${p.slug}/`}><i lang="hi">{p.hi}</i><span class="ico"><Icon name={p.icon} size={28} /></span><h3 style={`view-transition-name: c-${p.slug}`}>{p.title}</h3><p>{p.line}</p></a></li>)}
       </ul>
@@ -81,7 +81,7 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
   <section class="block night invite">
     <div class="wrap" data-rise>
       <div>
-        <h2>Sit for a virtual consultation</h2>
+        <h2 data-hi="आभासी परामर्श">Sit for a virtual consultation</h2>
         <p>Choose your concern, enter your birth details and watch your own chart open on the houses that matter. Free, private, two minutes.</p>
       </div>
       <a class="btn btn-gold" href="/consult/">Begin now</a>
@@ -91,7 +91,7 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
   <section class="block sand">
     <div class="wrap two">
       <div>
-        <h2>Our founder</h2>
+        <h2 data-hi="हमारे संस्थापक">Our founder</h2>
         <p>Born and brought up in Varanasi, Dr. Shandilya studied at Banaras Hindu University and Lucknow University, and has researched the role of planets in human health.</p>
         <p>He is the author of <i>The Medical Astrology Series</i> and runs the MIMFA Foundation for community and environment.</p>
         <p><a class="link" href="/about/">Read more about him</a></p>
@@ -104,7 +104,7 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
 
   <section class="block sand" id="rashifal">
     <div class="wrap">
-      <div class="head" data-rise><h2>Today’s rashifal</h2><p>Choose your Moon sign.</p></div>
+      <div class="head" data-rise><h2 data-hi="आज का राशिफल">Today’s rashifal</h2><p>Choose your Moon sign.</p></div>
       <div data-rise><RashiExplorer /></div>
     </div>
   </section>
@@ -113,7 +113,7 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
 
   <section class="block">
     <div class="wrap">
-      <div class="head center" data-rise><h2>Bracelets and pearls</h2><p>Chosen by what you want more of, and checked against your chart.</p></div>
+      <div class="head center" data-rise><h2 data-hi="कंगन और मोती">Bracelets and pearls</h2><p>Chosen by what you want more of, and checked against your chart.</p></div>
       <ul class="picks">
         {picks.map((b) => <li data-rise><a href={`/bracelets/#${b.id}`}><Beads color={b.color} id={b.id} /><small>{b.intent}</small><b>{b.name}</b></a></li>)}
       </ul>
@@ -124,7 +124,7 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
   <section class="block sand">
     <div class="wrap">
       <div class="head">
-        <h2>Today’s panchang</h2>
+        <h2 data-hi="आज का पंचांग">Today’s panchang</h2>
         <p>Calculated for Delhi. You can also <a href="/kundli/">make your free birth chart</a>.</p>
       </div>
       <Panchang />
@@ -134,7 +134,7 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
   {articles.length > 0 && (
     <section class="block">
       <div class="wrap">
-        <div class="head"><h2>From the blog</h2></div>
+        <div class="head"><h2 data-hi="लेख">From the blog</h2></div>
         <div class="grid grid-3">
           {articles.map((a) => <a class="card" href={a.url}><h3>{a.title}</h3><span class="more">Read</span></a>)}
         </div>
@@ -144,7 +144,7 @@ const facts = [['30+ years', 'in practice'], ['M.Sc., BHU', 'and MBA, Lucknow Un
 
   <section class="block">
     <div class="wrap two">
-      <div><h2>Common questions</h2><p>Something else? <a href={wa('Namaste, I have a question.')}>Ask on WhatsApp</a>.</p></div>
+      <div><h2 data-hi="सामान्य प्रश्न">Common questions</h2><p>Something else? <a href={wa('Namaste, I have a question.')}>Ask on WhatsApp</a>.</p></div>
       <div>{FAQS.map(([q, a]) => <details class="faq"><summary>{q}</summary><p>{a}</p></details>)}</div>
     </div>
   </section>

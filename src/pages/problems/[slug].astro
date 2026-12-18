@@ -24,19 +24,19 @@ const { p } = Astro.props as { p: Problem };
   </section>
   <section class="block">
     <div class="wrap two">
-      <div class="card"><h2>What Guruji looks at</h2><ul class="dia">{p.looks.map((x) => <li>{x}</li>)}</ul></div>
+      <div class="card"><h2 data-hi="कुंडली विचार">What Guruji looks at</h2><ul class="dia">{p.looks.map((x) => <li>{x}</li>)}</ul></div>
       <div class="card"><h2>People come to us for</h2><ul class="dia">{p.helps.map((x) => <li>{x}</li>)}</ul></div>
     </div>
   </section>
   <section class="block sand" id="enquire">
     <div class="wrap narrow">
-      <div class="head center"><span class="eyebrow">Private and confidential</span><h2>Tell us what is happening</h2></div>
+      <div class="head center"><span class="eyebrow">Private and confidential</span><h2 data-hi="अपनी बात कहें">Tell us what is happening</h2></div>
       <div class="card"><EnquiryForm selected={p.title} /></div>
     </div>
   </section>
   <section class="block">
     <div class="wrap">
-      <h2>Other concerns</h2>
+      <h2 data-hi="अन्य समस्याएँ">Other concerns</h2>
       <div class="row others">{PROBLEMS.filter((x) => x.slug !== p.slug).map((x) => <a class="btn btn-ghost" href={`/problems/${x.slug}/`}>{x.title}</a>)}</div>
     </div>
   </section>

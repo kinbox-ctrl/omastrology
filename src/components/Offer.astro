@@ -3,7 +3,7 @@
 import Base from '../layouts/Base.astro';
 import { wa } from '../data/site';
 interface Props {
-  title: string; heading: string; intro: string; status?: string; description: string;
+  title: string; heading: string; hi: string; intro: string; status?: string; description: string;
   cardsTitle: string; cards: [string, string][];
   stepsTitle?: string; steps?: [string, string][];
   note?: string; cta: string; message: string;
@@ -14,7 +14,7 @@ const p = Astro.props;
   <section class="night page-hero">
     <div class="wrap">
       {p.status && <span class="status">{p.status}</span>}
-      <h1>{p.heading}</h1>
+      <h1 data-hi={p.hi}>{p.heading}</h1>
       <p>{p.intro}</p>
       <div class="row"><a class="btn btn-gold" href={wa(p.message)}>{p.cta}</a></div>
     </div>

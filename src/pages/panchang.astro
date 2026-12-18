@@ -6,19 +6,19 @@ import Panchang from '../components/Panchang.astro';
   <section class="night page-hero">
     <div class="wrap today">
       <svg viewBox="-60 -60 120 120" role="img" aria-label="The Moon’s phase today"><circle r="52" class="dark" /><path class="light" /></svg>
-      <div><h1>Today’s panchang</h1><p data-phase>Calculated for Delhi.</p></div>
+      <div><h1 data-hi="आज का पंचांग">Today’s panchang</h1><p data-phase>Calculated for Delhi.</p></div>
     </div>
   </section>
   <section class="block"><div class="wrap"><Panchang /></div></section>
   <section class="block sand">
     <div class="wrap">
-      <div class="head center"><h2>Choghadiya</h2><p>Each day and night is split in eight. Begin good work in Amrit, Shubh or Labh.</p></div>
+      <div class="head center"><h2 data-hi="चौघड़िया">Choghadiya</h2><p>Each day and night is split in eight. Begin good work in Amrit, Shubh or Labh.</p></div>
       <div class="chog"><div><h3>Day</h3><ol data-day></ol></div><div><h3>Night</h3><ol data-night></ol></div></div>
     </div>
   </section>
   <section class="block">
     <div class="wrap">
-      <div class="head center"><h2>Coming vrat days</h2><p>The tithi at sunrise in Delhi. Some vrats are observed a day apart, so confirm before fasting.</p></div>
+      <div class="head center"><h2 data-hi="आगामी व्रत">Coming vrat days</h2><p>The tithi at sunrise in Delhi. Some vrats are observed a day apart, so confirm before fasting.</p></div>
       <ul class="dates" data-dates></ul>
     </div>
   </section>

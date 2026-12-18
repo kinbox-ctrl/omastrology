@@ -16,7 +16,7 @@ const square = ['emerald', 'diamond', 'pearl', 'pukhraj', 'ruby', 'coral', 'lehs
       ))}
     </div>
     <div aria-live="polite">
-      <h2>The nine stones, one for each graha</h2>
+      <h2 data-hi="नवरत्न">The nine stones, one for each graha</h2>
       {square.map((s) => (
         <div class="detail" data-detail={s.id} hidden={s.id !== 'ruby'}>
           <h3>{s.name} <span>{s.hindi}</span></h3>

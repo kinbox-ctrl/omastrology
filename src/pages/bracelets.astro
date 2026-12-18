@@ -10,14 +10,14 @@ const ask = (what: string) => wa(`Namaste Guruji, I am interested in ${what}. Is
 <Base title="Crystal Bracelets & Pearls" description="Crystal and rudraksha bracelets chosen by intention or Moon sign, and pearls for the Moon. Ask AGAMI before you buy.">
   <section class="night page-hero">
     <div class="wrap">
-      <h1>Bracelets and pearls</h1>
+      <h1 data-hi="कंगन और मोती">Bracelets and pearls</h1>
       <p>Choose by what you want more of, or by your Moon sign. Guruji will tell you if it suits your chart before you buy.</p>
     </div>
   </section>
 
   <section class="block">
     <div class="wrap">
-      <div class="head center"><h2>Choose your intention</h2></div>
+      <div class="head center"><h2 data-hi="अपना संकल्प">Choose your intention</h2></div>
       <div class="filters" role="group" aria-label="Filter bracelets by intention">
         {['All', ...INTENTS].map((x) => <button type="button" data-intent={x} aria-pressed={x === 'All' ? 'true' : 'false'}>{x}</button>)}
       </div>
@@ -39,7 +39,7 @@ const ask = (what: string) => wa(`Namaste Guruji, I am interested in ${what}. Is
 
   <section class="block sand">
     <div class="wrap">
-      <div class="head center"><h2>By your Moon sign</h2><p>Matched to the graha that rules your rashi. Don’t know it? <a href="/kundli/">Make your free Kundli</a>.</p></div>
+      <div class="head center"><h2 data-hi="राशि के अनुसार">By your Moon sign</h2><p>Matched to the graha that rules your rashi. Don’t know it? <a href="/kundli/">Make your free Kundli</a>.</p></div>
       <ul class="rashi">
         {RASHIS.map((name, i) => {
           const b = BRACELETS.find((x) => x.id === RASHI_BRACELET[i])!;
@@ -51,7 +51,7 @@ const ask = (what: string) => wa(`Namaste Guruji, I am interested in ${what}. Is
 
   <section class="night block" id="pearls">
     <div class="wrap">
-      <div class="head center"><h2>Pearls</h2><p>Moti belongs to Chandra, the Moon. It is traditionally set in silver and first worn on a Monday, as a ring, bracelet or mala.</p></div>
+      <div class="head center"><h2 data-hi="मोती">Pearls</h2><p>Moti belongs to Chandra, the Moon. It is traditionally set in silver and first worn on a Monday, as a ring, bracelet or mala.</p></div>
       <div class="pearls">
         {PEARLS.map((p, i) => (
           <article>
