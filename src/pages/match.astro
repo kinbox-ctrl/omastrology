@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+import { CITIES } from '../data/cities';
+import { SITE } from '../data/site';
+const people = [['b', 'Bride'], ['g', 'Groom']];
+---
+<Base title="Free Kundli Matching" description="Free 36 guna Ashtakoota Kundli matching with Manglik check, calculated privately in your browser.">
+  <section class="night page-hero">
+    <div class="wrap"><h1>Kundli matching</h1><p>The 36 guna Ashtakoota match with a Manglik check. Free, and calculated on your own device.</p></div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <form id="match">
+        <div class="pair">
+          {people.map(([k, label]) => (
+            <fieldset class="card">
+              <legend>{label}</legend>
+              <label class="field">Name<input name={`${k}name`} /></label>
+              <label class="field">Date of birth<input name={`${k}date`} type="date" min="1900-01-01" required /></label>
+              <label class="field">Time of birth<input name={`${k}time`} type="time" /></label>
+              <label class="field">Nearest city of birth<select name={`${k}city`}>{CITIES.map(([n, la, lo, tz]) => <option value={`${la},${lo},${tz ?? 'Asia/Kolkata'}`}>{n}</option>)}</select></label>
+            </fieldset>
+          ))}
+        </div>
+        <div class="go"><button class="btn btn-primary" type="submit">Match the Kundlis</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="night block" id="score" hidden data-wa={SITE.whatsapp}>
+    <div class="wrap result">
+      <div class="dial">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" /><circle cx="100" cy="100" r="88" pathLength="36" class="arc" /></svg>
+        <p><b data-total></b><span>out of 36 gunas</span></p>
+      </div>
+      <div>
+        <h2 tabindex="-1" data-verdict></h2>
+        <ul class="notes" data-notes></ul>
+        <div class="row"><a class="btn btn-gold" data-send>Get it checked by Guruji</a></div>
+      </div>
+      <ul class="kootas" data-kootas></ul>
+      <p class="small fine">Guna matching is one part of compatibility. Traditions differ on some scores and on dosha cancellations, so do not accept or reject a match on this number alone.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { NAKSHATRAS, RASHIS, ascendant, positions, zonedToUtc } from '../lib/jyotish';
+  import { manglik, match } from '../lib/matching';
+
+  const form = document.getElementById('match') as HTMLFormElement;
+  const box = document.getElementById('score')!;
+  const $ = <T extends Element = HTMLElement>(q: string) => box.querySelector<T>(q)!;
+  const el = (tag: string, text = '') => Object.assign(document.createElement(tag), { textContent: text });
+  const today = new Date().toLocaleDateString('en-CA');
+  form.querySelectorAll<HTMLInputElement>('[type=date]').forEach((i) => (i.max = today));
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const get = (k: string) => String(data.get(k) ?? '').trim();
+    const read = (k: 'b' | 'g') => {
+      const [lat, lon, zone] = get(`${k}city`).split(',');
+      const date = get(`${k}date`), time = get(`${k}time`);
+      const at = (t: string) => positions(zonedToUtc(date, t, zone));
+      const sky = at(time || '12:00');
+      const moon = sky.find((p) => p.key === 'Mo')!;
+      const mars = sky.find((p) => p.key === 'Ma')!;
+      const lagna = time ? Math.floor(ascendant(zonedToUtc(date, time, zone), Number(lat), Number(lon)) / 30) : null;
+      // Without a time, a Moon that changed nakshatra or sign that day makes the score uncertain.
+      const [early, late] = ['00:00', '23:59'].map((t) => at(t).find((p) => p.key === 'Mo')!);
+      const unsure = !time && (early.nakshatra !== late.nakshatra || early.rashi !== late.rashi);
+      return { name: get(`${k}name`) || (k === 'b' ? 'Bride' : 'Groom'), date, time, moon, unsure, lagna, manglik: manglik(mars.lon, lagna ?? moon.rashi) };
+    };
+    const bride = read('b'), groom = read('g');
+    const { kootas, total } = match(bride.moon.lon, groom.moon.lon);
+
+    $('[data-total]').textContent = String(total);
+    $('[data-verdict]').textContent = total < 18 ? 'Below the usual minimum of 18' : total < 25 ? 'An acceptable match' : total < 33 ? 'A good match' : 'A very strong match';
+
+    const notes = [bride, groom].map((p) => el('li', `${p.name}: Moon in ${RASHIS[p.moon.rashi]}, ${NAKSHATRAS[p.moon.nakshatra]}. ${p.manglik ? 'Manglik' : 'Not Manglik'}${p.lagna === null ? ' (counted from the Moon)' : ''}.`));
+    if (bride.manglik !== groom.manglik) notes.push(el('li', 'Only one of the two is Manglik. Ask whether a cancellation applies.'));
+    if (kootas[7].got === 0) notes.push(el('li', 'Nadi scores zero (Nadi dosha). It has exceptions that need checking.'));
+    if (kootas[6].got === 0) notes.push(el('li', 'Bhakoot scores zero (Bhakoot dosha). It has exceptions that need checking.'));
+    if (bride.unsure || groom.unsure) notes.push(el('li', 'The Moon changed nakshatra or sign on a birth date with no time given, so this score may be different.'));
+    $('[data-notes]').replaceChildren(...notes);
+
+    $('[data-kootas]').replaceChildren(...kootas.map((k, i) => {
+      const li = el('li');
+      li.style.setProperty('--fill', String(k.got / k.of));
+      li.style.setProperty('--i', String(i));
+      li.append(el('b', k.name), el('strong', `${k.got} / ${k.of}`), el('span', k.about), el('i'));
+      return li;
+    }));
+
+    const message = [
+      `Namaste Guruji, please check our Kundli match. Your website showed ${total} of 36.`,
+      ...[bride, groom].map((p, i) => `${i ? 'Groom' : 'Bride'}: ${p.date}, ${p.time || 'time not known'}, ${(form.elements.namedItem(i ? 'gcity' : 'bcity') as HTMLSelectElement).selectedOptions[0].text}`),
+    ].join('\n');
+    $<HTMLAnchorElement>('[data-send]').href = `https://wa.me/${box.dataset.wa}?text=${encodeURIComponent(message)}`;
+
+    box.hidden = false;
+    // Restart the dial from empty on every match.
+    const arc = $<SVGElement>('.arc');
+    arc.style.transition = 'none';
+    arc.style.strokeDashoffset = '36';
+    arc.getBoundingClientRect();
+    arc.style.transition = '';
+    arc.style.strokeDashoffset = String(36 - total);
+    box.scrollIntoView({ block: 'start' });
+    $('[data-verdict]').focus({ preventScroll: true });
+  });
+</script>
+
+<style>
+  .pair { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+  fieldset { gap: .9rem; min-width: 0; }
+  legend { font: 500 1.4rem var(--display); color: var(--sindoor); padding-inline: .4rem; }
+  .go { display: flex; justify-content: center; margin-top: 1.6rem; }
+  #score { scroll-margin-top: 86px; }
+  .result { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+  .dial { position: relative; display: grid; place-items: center; width: min(300px, 100%); margin-inline: auto; }
+  .dial svg { width: 100%; rotate: -90deg; }
+  .dial circle { fill: none; stroke: rgb(240 171 60 / .18); stroke-width: 14; }
+  .dial .arc { stroke: var(--marigold); stroke-linecap: round; stroke-dasharray: 36; }
+  .dial p { position: absolute; text-align: center; }
+  .dial b { display: block; font: 500 4rem/1 var(--display); }
+  .dial span { font-size: .85rem; color: #d9bfb4; }
+  h2:focus { outline: none; }
+  [data-notes] { list-style: none; margin-block: 1rem 1.4rem; display: grid; gap: .4rem; color: #e3cbbf; font-size: .93rem; }
+  .kootas { grid-column: 1 / -1; list-style: none; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .kootas :global(li) { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .2rem .5rem; padding: 1rem; border: 1px solid rgb(240 171 60 / .3); border-radius: var(--radius); }
+  .kootas :global(strong) { color: var(--marigold); }
+  .kootas :global(span) { grid-column: 1 / -1; font-size: .8rem; color: #d9bfb4; }
+  .kootas :global(i) { grid-column: 1 / -1; height: 6px; margin-top: .4rem; border-radius: 9px; background: linear-gradient(90deg, var(--marigold) calc(var(--fill) * 100%), rgb(240 171 60 / .18) 0); }
+  .fine { grid-column: 1 / -1; color: #c49c8e; }
+  @media (prefers-reduced-motion: no-preference) {
+    .dial .arc { transition: stroke-dashoffset 1.6s cubic-bezier(.3, .8, .2, 1) .3s; }
+    .kootas :global(li) { animation: in .5s calc(.4s + var(--i) * .1s) ease both; }
+    @keyframes in { from { opacity: 0; translate: 0 14px; } }
+  }
+  @media (max-width: 760px) { .result { grid-template-columns: minmax(0, 1fr); } }
+</style>

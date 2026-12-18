@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+---
+<Base title="Free Numerology Calculator" description="Find your Mulank and Bhagyank from your date of birth, with the ruling graha of each number.">
+  <section class="night page-hero">
+    <div class="wrap">
+      <h1>Your two numbers</h1>
+      <p>Mulank comes from the day you were born, Bhagyank from the whole date.</p>
+      <form id="num" class="row"><label class="sr" for="dob">Date of birth</label><input id="dob" name="date" type="date" min="1900-01-01" required /><button class="btn btn-gold" type="submit">Show my numbers</button></form>
+    </div>
+  </section>
+  <section class="block" id="numbers" hidden data-wa={SITE.whatsapp}>
+    <div class="wrap">
+      <div class="two" aria-live="polite"></div>
+      <p class="muted small">Traditional number meanings, not a personal prediction.</p>
+      <a class="btn btn-primary" data-send>Ask Guruji about your name and numbers</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { NUMBERS, numbers } from '../lib/numerology';
+  const form = document.getElementById('num') as HTMLFormElement;
+  const box = document.getElementById('numbers')!;
+  const input = form.elements.namedItem('date') as HTMLInputElement;
+  input.max = new Date().toLocaleDateString('en-CA');
+  const el = (tag: string, text: string, cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const n = numbers(input.value);
+    box.querySelector('.two')!.replaceChildren(...([['Mulank', n.mulank], ['Bhagyank', n.bhagyank]] as const).map(([label, value]) => {
+      const [graha, day, about] = NUMBERS[value - 1];
+      const card = el('article', '', 'card num');
+      card.append(el('small', label), el('b', String(value)), el('h2', `Ruled by ${graha}`), el('p', `${about}. Its day is ${day}.`));
+      return card;
+    }));
+    box.querySelector<HTMLAnchorElement>('[data-send]')!.href = `https://wa.me/${box.dataset.wa}?text=${encodeURIComponent(`Namaste Guruji, my Mulank is ${n.mulank} and Bhagyank is ${n.bhagyank}. I would like numerology guidance.`)}`;
+    box.hidden = false;
+    box.scrollIntoView({ block: 'nearest' });
+  });
+</script>
+
+<style>
+  #num { margin-top: 1.4rem; }
+  #num input { width: auto; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .two { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); margin-bottom: 1.2rem; }
+  .two :global(.num) { align-items: center; text-align: center; border-radius: 160px 160px var(--radius) var(--radius); padding-top: 2.4rem; }
+  .two :global(small) { color: var(--saffron); font-weight: 800; }
+  .two :global(b) { font: 500 5.5rem/1.1 var(--display); color: var(--sindoor); }
+  .two :global(h2) { font-size: 1.4rem; }
+</style>
