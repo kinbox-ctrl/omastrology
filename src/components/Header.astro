@@ -37,7 +37,7 @@ const nav = [['/', 'Home'], ['/about/', 'About'], ['/services/', 'Services'], ['
 </script>
 
 <style is:global>
-  header.top { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--line); }
+  header.top { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--line); }
   header .bar { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 86px; width: min(1240px, 100% - 2rem); }
   .brand img { width: 92px; height: auto; }
   #menu { display: flex; gap: 1.6rem; font-size: .9rem; font-weight: 600; }
@@ -53,7 +53,7 @@ const nav = [['/', 'Home'], ['/about/', 'About'], ['/services/', 'Services'], ['
     #burger { display: block; }
     header .bar { min-height: 72px; }
     .brand img { width: 74px; }
-    #menu { display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100dvh - 73px); overflow-y: auto; flex-direction: column; gap: 0; padding: .5rem 1.5rem 2rem; background: #fff; border-bottom: 1px solid var(--line); }
+    #menu { display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100dvh - 73px); overflow-y: auto; flex-direction: column; gap: 0; padding: .5rem 1.5rem 2rem; background: var(--surface); border-bottom: 1px solid var(--line); }
     #menu > a { padding-block: .8rem; border-bottom-color: var(--line); }
     #menu .concerns { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1rem; padding-top: 1rem; font-weight: 500; font-size: .85rem; color: var(--muted); }
     #menu .concerns a { text-decoration: none; }

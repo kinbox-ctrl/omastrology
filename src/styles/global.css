@@ -1,7 +1,7 @@
-/* One typeface pair, one accent, white space and fine rules. */
+/* Warm and traditional: deep maroon, marigold and cream. */
 :root {
-  --ink: #221f1c; --muted: #66605a; --bg: #ffffff; --surface: #ffffff; --sand: #f7f5f2; --line: #e5e1da;
-  --sindoor: #8a1c1c; --saffron: #8a1c1c; --gold: #7a6a52; --radius: 4px; --shadow: 0 12px 32px -20px rgb(0 0 0 / .25);
+  --ink: #2b1a15; --muted: #735e54; --bg: #fdf8ef; --surface: #fffdf9; --sand: #f8ecd8; --line: #ecdcc0;
+  --deep: #3d0b17; --sindoor: #8c1d2c; --saffron: #d9661f; --marigold: #f0ab3c; --gold: #b98a3e; --radius: 10px; --shadow: 0 22px 40px -26px rgb(90 30 10 / .45);
   --display: 'Source Serif 4 Variable', 'Tiro Devanagari Hindi', Georgia, serif;
   --body: 'Manrope Variable', 'Tiro Devanagari Hindi', system-ui, sans-serif;
   color-scheme: light;
@@ -29,9 +29,11 @@ section.block { padding-block: clamp(3.5rem, 7vw, 5.5rem); }
 .muted { color: var(--muted); }
 .small { font-size: .85rem; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .8rem 1.4rem; border-radius: var(--radius); border: 1px solid transparent; font: 700 .9rem var(--body); text-decoration: none; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
-.btn-primary, .btn-gold { background: var(--sindoor); color: #fff; }
-.btn-primary:hover, .btn-gold:hover { background: #6d1515; }
+.btn { border-radius: 99px !important; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .8rem 1.4rem; border-radius: var(--radius); border: 1px solid transparent; font: 700 .9rem var(--body); text-decoration: none; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+.btn-primary { background: var(--sindoor); color: #fff; }
+.btn-primary:hover { background: #6e1220; }
+.btn-gold { background: var(--marigold); color: var(--deep); }
+.btn-gold:hover { background: #ffc061; }
 .btn-ghost { border-color: #bdb6ab; color: var(--ink); }
 .btn-ghost:hover { border-color: var(--ink); }
 .btn-wa { background: #1d6b41; color: #fff; }
@@ -57,10 +59,15 @@ details.faq summary::after { content: '+'; color: var(--muted); font-size: 1.3re
 details.faq[open] summary::after { content: '−'; }
 details.faq p { color: var(--muted); padding-top: .6rem; }
 
-/* Page introductions */
-.night { background: var(--sand); border-bottom: 1px solid var(--line); }
+/* Maroon bands: page introductions, the hero and the gem square */
+.night { color: #fff6e8; background: radial-gradient(90% 120% at 80% 0%, #6b1a2a 0%, var(--deep) 60%); }
+.night .btn-primary { background: var(--marigold); color: var(--deep); }
+.night .btn-primary:hover { background: #ffc061; }
+.night .btn-ghost { border-color: rgb(255 230 200 / .4); color: #fff6e8; }
+.night .btn-ghost:hover { border-color: var(--marigold); }
+.night :focus-visible { outline-color: var(--marigold); }
 .page-hero { padding-block: clamp(2.5rem, 5vw, 4rem); }
-.page-hero p { max-width: 620px; margin-top: .8rem; color: var(--muted); }
+.page-hero p { max-width: 620px; margin-top: .8rem; color: #e3cbbf; }
 .page-hero .row { margin-top: 1.4rem; }
 
 @media (prefers-reduced-motion: reduce) {

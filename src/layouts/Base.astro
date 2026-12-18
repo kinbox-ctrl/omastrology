@@ -141,16 +141,17 @@ const ld = {
 <style is:global>
   .skip { position: absolute; left: -999px; }
   .skip:focus { left: 1rem; top: 1rem; z-index: 100; background: var(--surface); padding: .5rem 1rem; }
-  .closer { border-top: 1px solid var(--line); padding-block: 2.5rem; }
+  .closer { background: linear-gradient(100deg, #f6b94c, #ee8f2f); color: #2b0a10; padding-block: 2.5rem; }
   .closer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; }
-  .closer p { color: var(--muted); }
-  footer { background: #221f1c; color: #e8e4dd; padding-block: 3rem 2rem; font-size: .9rem; }
+  .closer p { color: #4a1a12; }
+  .closer .btn-ghost { border-color: #5a1c14; color: #2b0a10; }
+  footer { background: #2a060f; color: #f2e3d5; padding-block: 3rem 2rem; font-size: .9rem; }
   footer .cols { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
   footer a { display: block; text-decoration: none; padding-block: .15rem; }
   footer a:hover { text-decoration: underline; }
   footer p { color: #aaa49b; margin-top: .5rem; }
   footer h4 { font-size: .85rem; color: #aaa49b; margin-bottom: .6rem; }
-  footer .legal { border-top: 1px solid #423e39; margin-top: 2.5rem; padding-top: 1.2rem; font-size: .8rem; }
+  footer .legal { border-top: 1px solid #56202c; margin-top: 2.5rem; padding-top: 1.2rem; font-size: .8rem; }
   footer .legal a { display: inline; }
 
   .dock { display: none; position: fixed; right: 1rem; bottom: 1rem; z-index: 40; gap: .5rem; }

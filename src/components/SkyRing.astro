@@ -1,0 +1,80 @@
+---
+/** Today's sidereal sky drawn as a ring around the portrait. */
+import { Image } from 'astro:assets';
+import guruji from '../assets/guruji.jpg';
+import { GRAHAS, RASHIS, NAKSHATRAS, positions } from '../lib/jyotish';
+import { placeMarks } from '../lib/skyring';
+import { RASHI_INFO, SITE } from '../data/site';
+
+const sky = positions(new Date());
+const marks = placeMarks(sky.map((p) => p.lon));
+const moon = sky.find((p) => p.key === 'Mo')!;
+const at = (deg: number, r: number) => [500 + r * Math.sin((deg * Math.PI) / 180), 500 - r * Math.cos((deg * Math.PI) / 180)];
+---
+<figure class="sky">
+  <div class="dial">
+    <svg viewBox="0 0 1000 1000" aria-hidden="true">
+      <circle cx="500" cy="500" r="497" class="rim" />
+      <circle cx="500" cy="500" r="420" class="rim" />
+      <circle cx="500" cy="500" r="300" class="rim faint" />
+      {RASHIS.map((_, i) => {
+        const [x1, y1] = at(i * 30, 420), [x2, y2] = at(i * 30, 497), [x, y] = at(i * 30 + 15, 459);
+        return (<g><line x1={x1} y1={y1} x2={x2} y2={y2} class="rim" /><text x={x} y={y}>{RASHI_INFO[i].symbol + '\uFE0E'}</text></g>);
+      })}
+      {NAKSHATRAS.map((_, i) => {
+        const [x1, y1] = at((i * 360) / 27, 408), [x2, y2] = at((i * 360) / 27, 420);
+        return <line x1={x1} y1={y1} x2={x2} y2={y2} class="rim" />;
+      })}
+    </svg>
+    <div class="portrait">
+      <Image style="view-transition-name: guruji" src={guruji} alt={`${SITE.guru} greeting with folded hands`} widths={[360, 540, 720]} sizes="(max-width: 860px) 60vw, 340px" loading="eager" />
+    </div>
+    {sky.map((p, i) => (
+      <span class:list={['graha', { inner: marks[i].inner }]} data-graha={p.key} style={`--a:${marks[i].a}deg; --c:${GRAHAS[i].color}; --d:${i * 0.07}s`}
+        title={`${GRAHAS[i].name} (${GRAHAS[i].en}) in ${RASHIS[p.rashi]}`}>{GRAHAS[i].hi}</span>
+    ))}
+  </div>
+  <figcaption>
+    <b>{SITE.guru}</b>
+    <span>The ring is today’s sky: each graha where it stands now. <span data-moon>Moon in {RASHIS[moon.rashi]}, {NAKSHATRAS[moon.nakshatra]}.</span></span>
+  </figcaption>
+</figure>
+
+<script>
+  import { GRAHAS, RASHIS, NAKSHATRAS, positions } from '../lib/jyotish';
+  import { placeMarks } from '../lib/skyring';
+
+  // The page is built ahead of time, so bring the sky up to this moment.
+  const sky = positions(new Date());
+  placeMarks(sky.map((p) => p.lon)).forEach((m, i) => {
+    const el = document.querySelector<HTMLElement>(`[data-graha="${sky[i].key}"]`);
+    if (!el) return;
+    el.style.setProperty('--a', `${m.a}deg`);
+    el.classList.toggle('inner', m.inner);
+    el.title = `${GRAHAS[i].name} (${GRAHAS[i].en}) in ${RASHIS[sky[i].rashi]}`;
+  });
+  const moon = sky.find((p) => p.key === 'Mo')!;
+  const line = document.querySelector('[data-moon]');
+  if (line) line.textContent = `Moon in ${RASHIS[moon.rashi]}, ${NAKSHATRAS[moon.nakshatra]}.`;
+</script>
+
+<style>
+  .sky { width: min(100%, 560px); margin-inline: auto; }
+  .dial { position: relative; aspect-ratio: 1; container-type: inline-size; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .rim { fill: none; stroke: var(--gold); stroke-width: 1.6; opacity: .65; }
+  .faint { stroke-dasharray: 2 8; }
+  text { fill: var(--marigold); font-size: 36px; text-anchor: middle; dominant-baseline: central; }
+  .portrait { position: absolute; inset: 23%; border-radius: 50%; overflow: hidden; border: 3px solid var(--marigold); box-shadow: 0 0 0 7px rgb(233 162 59 / .18), 0 30px 60px -20px rgb(0 0 0 / .6); }
+  .portrait :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .graha { --r: 37.8cqw; position: absolute; left: 50%; top: 50%; width: 6.5cqw; height: 6.5cqw; margin: -3.25cqw; display: grid; place-items: center; border-radius: 50%; background: var(--c); color: var(--deep); font-weight: 700; font-size: 3.1cqw; line-height: 1; transform: rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--a))); cursor: help; }
+  .graha.inner { --r: 30.5cqw; }
+  figcaption { text-align: center; margin-top: 1rem; font-size: .84rem; color: #d9bfb4; }
+  figcaption b { display: block; font: 500 1.15rem var(--display); color: #fff6e8; }
+  @media (prefers-reduced-motion: no-preference) {
+    .graha { animation: sweep 1.8s var(--d) cubic-bezier(.2, .8, .2, 1) backwards; }
+    svg { animation: settle 1.8s cubic-bezier(.2, .8, .2, 1) backwards; }
+    @keyframes sweep { from { opacity: 0; transform: rotate(0deg) translateY(calc(-1 * var(--r))) rotate(0deg); } }
+    @keyframes settle { from { opacity: 0; transform: rotate(-90deg); } }
+  }
+</style>

@@ -13,17 +13,13 @@
     to { clip-path: polygon(50% -60%, 160% 50%, 50% 160%, -60% 50%); }
   }
 
-  /* Home hero: the words rise, the portrait unfolds from a diamond. */
-  .hero h1, .hero p, .hero .row { animation: rise .9s cubic-bezier(.2, .8, .2, 1) both; }
-  .hero p { animation-delay: .1s; }
-  .hero .row { animation-delay: .2s; }
-  .hero .offer { animation-delay: .3s; }
-  .hero figure img { animation: unfold 1.3s .15s cubic-bezier(.7, 0, .2, 1) backwards; }
+  /* Home hero: the words rise while the sky ring turns into place. */
+  .hero h1, .hero .kicker, .hero .lead, .hero .row, .hero .offer { animation: rise .9s cubic-bezier(.2, .8, .2, 1) both; }
+  .hero h1 { animation-delay: .08s; }
+  .hero .lead { animation-delay: .18s; }
+  .hero .row { animation-delay: .28s; }
+  .hero .offer { animation-delay: .36s; }
   @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
-  @keyframes unfold {
-    from { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); }
-    to { clip-path: polygon(50% -50%, 150% 50%, 50% 150%, -50% 50%); }
-  }
 
   /* Sections arrive as you reach them. */
   .wait { opacity: 0; transform: translateY(26px); }
